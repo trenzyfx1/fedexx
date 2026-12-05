@@ -10,40 +10,65 @@
     <link rel="icon" href="/images/logo.png" type="image/x-icon">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; margin: 0; padding: 0; overflow-x: hidden; height: 100vh; color: #fff; font-family: sans-serif; transition: background-color 0.3s, color 0.3s; scroll-behavior: smooth; }
+        html, body { width: 100%; margin: 0; padding: 0; overflow-x: hidden; color: #333; font-family: sans-serif; scroll-behavior: smooth; }
+        
         .header { background: #4d148c; color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; width: 100%; position: fixed; top: 0; left: 0; z-index: 1000; }
         .logo { font-size: 1.5rem; font-weight: bold; }
         .logo span { color: orange; }
         .navbar ul { list-style: none; display: flex; gap: 1.5rem; }
         .navbar ul li a { color: white; text-decoration: none; font-size: 0.95rem; }
         .hamburger { font-size: 1.8rem; cursor: pointer; display: none; }
-        .hero { background-color: #f3f3f3; }
-        .banner { display: flex; align-items: center; justify-content: flex-end; background-image: url("./images/main-home.jpg"); background-size: cover; background-position: center; background-repeat: no-repeat; height: 60vh; background-color: #f9f9f9; padding-right: 20%; }
-        .text-content { max-width: 500px; text-align: left; }
-        .text-content h1 { font-size: 2.5rem; color: #222; font-weight: lighter; margin-bottom: 1rem; }
-        .text-content p { font-size: 1rem; margin-bottom: 1.5rem; color: #555; }
-        .cta { text-decoration: none; color: #0075c9; font-weight: bold; }
-        .tracking-section { max-width: 800px; margin: 0 auto; background-color: #e7e6e6; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 20px; position: relative; bottom: 90px; }
-        .quick-links { display: flex; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
+        
+        .hero { background-color: #f9f9f9; padding-top: 70px; }
+        
+        /* THE IMAGE IS NOW 100% CLEAR */
+        .banner { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            background-image: url("https://www.fedex.com/content/dam/fedex/eu-europe/images/eu_en_2026_10_master_jpg_na_tracking-holiday-foc_marketing.jpg"); 
+            background-size: cover; 
+            background-position: center; 
+            background-repeat: no-repeat; 
+            height: 50vh; 
+        }
+        
+        /* TRACKING BOX */
+        .tracking-section { max-width: 800px; margin: -50px auto 30px; background-color: #e7e6e6; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); padding: 20px; position: relative; z-index: 10; }
+        .quick-links { display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .quick-links a { text-decoration: none; color: #333; text-align: center; font-size: 14px; flex: 1; min-width: 120px; padding: 10px 5px; border-radius: 4px; transition: all 0.3s ease; }
         .quick-links a:hover { background-color: #f0f0f0; }
-        .quick-links i, .quick-links img { display: block; margin: 0 auto 8px; font-size: 30px; color: #000; }
-        .quick-links img { width: 24px; height: 24px; object-fit: contain; }
-        .tracking-input { display: flex; width: 100%; margin-top: 20px; }
+        .quick-links i { display: block; margin: 0 auto 8px; font-size: 30px; color: #000; }
+        .tracking-input { display: flex; width: 100%; }
         .tracking-input input { flex: 1; padding: 12px 15px; border: 1px solid #505050; border-radius: 4px 0 0 4px; font-size: 16px; outline: none; }
         .tracking-input button { background-color: rgb(252, 98, 27); color: white; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 0 4px 4px 0; cursor: pointer; min-width: 100px; }
         .tracking-input button:hover { background-color: rgb(231, 81, 11); }
+
+        /* MOVED DOWN SECTION (Text right after track button) */
+        .text-content-down { 
+            text-align: center; 
+            padding: 30px 20px 50px; 
+            background-color: #f9f9f9; 
+        }
+        .text-content-down h1 { font-size: 2.5rem; color: #222; font-weight: lighter; margin-bottom: 1rem; }
+        .text-content-down p { font-size: 1.1rem; color: #555; margin-bottom: 1.5rem; }
+        .cta { text-decoration: none; color: #0075c9; font-weight: bold; font-size: 1.1rem; }
         
+        /* PURPLE INTRO SECTION (No dashes) */
+        .intro-section { background: #4d148c; text-align: center; padding: 50px 20px; color: #fff; }
+        .intro-section h2 { font-size: 2rem; margin-bottom: 15px; font-weight: bold; }
+        .intro-section p { font-size: 1.1rem; max-width: 800px; margin: 0 auto; line-height: 1.6; }
+
         @media (max-width: 600px) {
-            .quick-links { flex-direction: column; gap: 15px; }
+            .quick-links { flex-direction: column; gap: 10px; }
             .quick-links a { display: flex; align-items: center; text-align: left; padding: 10px 15px; min-width: auto; }
-            .quick-links i, .quick-links img { margin: 0 15px 0 0; display: inline-block; }
+            .quick-links i { margin: 0 15px 0 0; display: inline-block; }
             .tracking-input { flex-direction: column; }
-            .tracking-input input { border-radius: 4px; margin-bottom: 10px; width: 100%; margin: 10px auto; }
-            .tracking-input button { border-radius: 4px; width: 80%; margin: auto; }
+            .tracking-input input { border-radius: 4px; margin-bottom: 10px; width: 100%; }
+            .tracking-input button { border-radius: 4px; width: 100%; }
         }
         
-        .packages { padding: 1rem 1rem 5rem 1rem; background-color: #f3f3f3; }
+        .packages { padding: 60px 20px; background-color: #f3f3f3; }
         .packages-container { max-width: 1200px; margin: 0 auto; text-align: center; }
         .packages-header h2 { font-size: 2.5rem; color: #005a98; margin-bottom: 0.5rem; }
         .packages-header p { font-size: 1rem; margin-bottom: 2rem; color: #555; }
@@ -78,7 +103,6 @@
         .shipping-card p { font-size: 15px; color: #444; margin-bottom: 12px; line-height: 1.6; }
         .shipping-card a { font-weight: bold; color: #0078C9; font-size: 14px; text-decoration: none; }
         .shipping-card a:hover { text-decoration: underline; }
-        @media (max-width: 600px) { .section-title { font-size: 24px; } .shipping-card h3 { font-size: 16px; } .shipping-card p { font-size: 14px; } .shipping-card a { font-size: 13px; } }
 
         .business-section { padding: 60px 20px; max-width: 1100px; margin: 0 auto; font-family: Arial, sans-serif; }
         .business-title { font-size: 40px; text-align: center; margin-bottom: 40px; font-weight: lighter; color: #222; }
@@ -112,12 +136,10 @@
             .navbar.show { display: flex; }
             .navbar ul { flex-direction: column; gap: 1rem; }
             .hamburger { display: block; }
-            .hero { flex-direction: column; text-align: center; }
-            .tracking-input input { width: 80%; }
-            .banner { flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; background: url('./images/main-home.jpg') no-repeat top center; background-size: cover; }
-            .text-content { max-width: 100%; text-align: center; }
-            .text-content h1 { font-size: 1.8rem; }
-            .text-content p { font-size: 0.95rem; }
+            .hero { padding-top: 60px; }
+            .banner { height: 40vh; }
+            .text-content-down h1 { font-size: 1.8rem; }
+            .text-content-down p { font-size: 0.95rem; }
         }
 
         /* ---------- LIVE CHAT STYLES ---------- */
@@ -158,14 +180,10 @@
     </header>
 
     <section class="hero">
-        <section class="banner">
-            <div class="text-content">
-                <h1>FedEx can ship for less<br> than the Post Office.</h1>
-                <p>Two-day retail shipping, one flat rate. FedEx One Rate<sup>®</sup>.</p>
-                <a href="#" class="cta">SHIP WITH LOWER RATES</a>
-            </div>
-        </section>
+        <!-- CLEAR IMAGE -->
+        <section class="banner"></section>
 
+        <!-- TRACKING BOX -->
         <div class="tracking-section">
             <div class="quick-links">
                 <a href="#"><i class="fa-solid fa-calculator"></i> Get a Quote</a>
@@ -178,6 +196,19 @@
                 <button onclick="startTracking()">TRACK</button>
             </div>
         </div>
+
+        <!-- MOVED DOWN TEXT -->
+        <div class="text-content-down">
+            <h1>FedEx can ship for less<br> than the Post Office.</h1>
+            <p>Two-day retail shipping, one flat rate. FedEx One Rate<sup>®</sup>.</p>
+            <a href="#" class="cta">SHIP WITH LOWER RATES</a>
+        </div>
+    </section>
+
+    <!-- NEW PURPLE INTRO SECTION (No Dashes) -->
+    <section class="intro-section">
+        <h2>Your Trusted Global Shipping Partner 🌍✈️🚢</h2>
+        <p>At FedEx, we make shipping simple, safe, and reliable. We specialize in international and domestic logistics, offering comprehensive Air Freight, Sea Freight, and Land Transportation services.</p>
     </section>
 
     <section class="packages">
@@ -192,7 +223,11 @@
                 <div class="package-card"><img src="./images/Groceries.jpg" alt="Groceries"><h3>Groceries</h3></div>
                 <div class="package-card"><img src="./images/book-stack.jpg" alt="Books"><h3>Books</h3></div>
                 <div class="package-card"><img src="./images/shoes.avif" alt="Shoes"><h3>Shoes</h3></div>
-                <div class="package-card"><img src="./images/jewel.jpeg" alt="jewel"><h3>Jewelries</h3></div>
+                <div class="package-card"><img src="./images/jewel.jpeg" alt="Jewelries"><h3>Jewelries</h3></div>
+                
+                <div class="package-card"><img src="https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=500&q=60" alt="Gold"><h3>Gold & Valuables</h3></div>
+                <div class="package-card"><img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=500&q=60" alt="Heavy Duty Trucks"><h3>Heavy Duty Trucks</h3></div>
+                <div class="package-card"><img src="https://images.unsplash.com/photo-1559297434-fae8a1916a79?auto=format&fit=crop&w=500&q=60" alt="Sea Ships"><h3>Sea Ships 🚢</h3></div>
             </div>
         </div>
     </section>
@@ -293,7 +328,7 @@
                 <ul>
                     <li><a href="mailto:fdelivery@fedex.com"><i class="fas fa-envelope"></i> fdelivery@fedex.com</a></li>
                     <li><a href="tel:+33616490571"><i class="fas fa-phone"></i> +33616490571</a></li>
-                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> USA</a></li>
+                    <li><a href="#"><i class="fas fa-map-marker-alt"></i> USA 🇺🇸</a></li>
                 </ul>
             </div>
         </div>
