@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | FedEx</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: sans-serif; background: #f3f3f3; margin: 0; color: #333; }
+        .header { background: #4d148c; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; } .logo span { color: orange; }
+        .header a { color: white; text-decoration: none; font-weight: bold; }
+        .page-hero { background: #4d148c; color: #fff; text-align: center; padding: 60px 20px; }
+        .page-hero h1 { font-size: 42px; margin: 0; }
+        .contact-section { max-width: 1100px; margin: 40px auto; padding: 0 20px; display: flex; gap: 40px; flex-wrap: wrap; }
+        .form-card { flex: 1 1 500px; background: #fff; padding: 36px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .info-side { flex: 1 1 300px; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+        .field input, .field textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; font-size: 15px; box-sizing: border-box; }
+        .field textarea { min-height: 120px; resize: vertical; }
+        .btn { background: #4d148c; color: #fff; border: none; padding: 14px 28px; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn:hover { background: #3a006d; }
+        .btn:disabled { opacity: 0.6; cursor: wait; }
+        .form-note { font-size: 14px; margin-top: 12px; min-height: 20px; }
+        .info-side h3 { color: #4d148c; }
+        .info-side p { line-height: 1.8; }
+
+        #fs-chat-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 9998; border: 0; border-radius: 999px; background: #1b1712; color: #fff; padding: 14px 18px; box-shadow: 0 8px 28px #0003; display: flex !important; gap: 10px; align-items: center; font: 600 14px Inter, Arial, sans-serif; cursor: pointer; }
+        #fs-chat-launcher .fs-chat-dot { width: 9px; height: 9px; border-radius: 50%; background: #d9ae5f; }
+        #fs-chat-panel { position: fixed; right: 22px; bottom: 82px; width: min(360px, calc(100vw - 28px)); height: min(500px, calc(100vh - 115px)); z-index: 9999; background: #fff; border: 1px solid #e6dcc2; border-radius: 14px; box-shadow: 0 18px 60px #0003; display: none; overflow: hidden; font: 14px Inter, Arial, sans-serif; color: #2b2419; }
+        #fs-chat-panel.fs-open { display: flex; flex-direction: column; }
+        .fs-chat-head { background: #1b1712; color: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .fs-chat-head strong { display: block; font-size: 14px; }
+        .fs-chat-head small { display: block; color: #d9ae5f; margin-top: 4px; font-size: 11px; }
+        #fs-chat-close { border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; }
+        #fs-chat-messages { padding: 14px; flex: 1; overflow: auto; background: #fbf7ee; display: flex; flex-direction: column; gap: 9px; }
+        .fs-chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .fs-chat-msg.fs-user { align-self: flex-end; background: #1b1712; color: #fff; border-bottom-right-radius: 3px; }
+        .fs-chat-msg.fs-admin { align-self: flex-start; background: #fff; border: 1px solid #e6dcc2; border-bottom-left-radius: 3px; }
+        .fs-chat-time { display: block; font-size: 10px; opacity: .65; margin-top: 5px; }
+        #fs-chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eee5d2; background: #fff; }
+        #fs-chat-input { min-width: 0; flex: 1; resize: none; border: 1px solid #ddd2ba; border-radius: 9px; padding: 10px; font: 14px Inter, Arial, sans-serif; max-height: 90px; }
+        #fs-chat-send { border: 0; border-radius: 9px; background: #b8862e; color: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+        #fs-chat-send:disabled { opacity: .55; cursor: wait; }
+        .fs-chat-note { padding: 8px 14px; font-size: 11px; color: #77695a; background: #fff; border-top: 1px solid #f1eadb; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">Fed<span>Ex</span></div>
+        <a href="index.html">Back to Home</a>
+    </header>
+
+    <section class="page-hero">
+        <h1>Contact Us</h1>
+        <p>We're here to help with shipping, tracking, and account questions.</p>
+    </section>
+
+    <section class="contact-section">
+        <div class="form-card">
+            <h2 style="margin-top:0;color:#4d148c;">Send us a message</h2>
+            <p style="color:#777;">An advisor will follow up within one business day.</p>
+            <form id="contactForm" action="https://formspree.io/f/xgavvokw" method="POST">
+                <div class="field">
+                    <label>Full name *</label>
+                    <input name="name" type="text" required>
+                </div>
+                <div class="field">
+                    <label>Email address *</label>
+                    <input name="email" type="email" required>
+                </div>
+                <div class="field">
+                    <label>Message *</label>
+                    <textarea name="message" required></textarea>
+                </div>
+                <button type="submit" class="btn" id="submitBtn">Send Message</button>
+                <p class="form-note" id="formNote"></p>
+            </form>
+        </div>
+        <div class="info-side">
+            <h3>Other ways to reach us</h3>
+            <p><i class="fas fa-envelope" style="color:#4d148c;"></i> <strong>Email:</strong><br></p>
+            <p><i class="fas fa-phone" style="color:#4d148c;"></i> <strong>Phone:</strong><br>+17065933344</p>
+            <p><i class="fas fa-map-marker-alt" style="color:#4d148c;"></i> <strong>Location:</strong><br>Memphis, TN, USA</p>
+        </div>
+    </section>
+
+    <script type="module" src="live-chat.js" data-chat-mode="guest"></script>
+    <script>
+        document.getElementById("contactForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById("submitBtn");
+            const note = document.getElementById("formNote");
+            btn.disabled = true; btn.textContent = "Sending…";
+            try {
+                const resp = await fetch(this.action, { method: "POST", body: new FormData(this), headers: { "Accept": "application/json" } });
+                if (resp.ok) {
+                    note.textContent = "Thanks — your message is on its way.";
+                    note.style.color = "#2F7A4A"; this.reset();
+                } else {
+                    note.textContent = "Something went wrong. Please email us directly.";
+                    note.style.color = "#B23A2E";
+                }
+            } catch {
+                note.textContent = "Network error. Check your connection.";
+                note.style.color = "#B23A2E";
+            }
+            btn.disabled = false; btn.textContent = "Send Message";
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tracking Visual Map | FedEx</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f8f8f8; }
+        #map { height: 100vh; width: 100%; }
+        .loader { text-align: center; padding: 20px; font-size: 18px; font-weight: bold; color: #4d148c; }
+        .blinking-dot { background-color: red; border-radius: 50%; width: 16px; height: 16px; animation: blink 1s infinite; box-shadow: 0 0 6px red; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div class="loader" id="loading">Loading map and tracking info...</div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // IMPORTANT: Make sure these match your new Firebase Project
+        const firebaseConfig = {
+            apiKey: "AIzaSyDz7zmX0DDbCJWQsgU0QKthLpuaw6m2N7g",
+            authDomain: "fedex-site.firebaseapp.com",
+            databaseURL: "https://fedex-site-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "fedex-site",
+            storageBucket: "fedex-site.firebasestorage.app",
+            messagingSenderId: "446424310716",
+            appId: "1:446424310716:web:98c762ee149a3151bf81b9"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const loading = document.getElementById('loading');
+
+        if (!code) loading.textContent = "No tracking code provided.";
+
+        db.ref("deliveries/" + code).once('value').then(async (snapshot) => {
+            const data = snapshot.val();
+            if (!data) { loading.textContent = "Tracking data not found."; return; }
+            
+            // Get the locations from your database
+            const pickupAddress = data.pickupLoc;
+            const destinationAddress = data.destination;
+            
+            const durationHours = data.totalDurationHours || 72;
+
+            loading.textContent = "Locating pickup and destination...";
+
+            try {
+                // Fetch coordinates for both locations simultaneously
+                const [pickupCoords, destCoords] = await Promise.all([ 
+                    getCoordinates(pickupAddress), 
+                    getCoordinates(destinationAddress) 
+                ]);
+
+                if (!pickupCoords || !destCoords) {
+                    loading.textContent = "Could not find the exact locations on the map. Please make sure the addresses are valid.";
+                    return;
+                }
+
+                showMap(pickupCoords, destCoords, durationHours);
+            } catch (err) {
+                loading.textContent = "Error loading map locations.";
+                console.error(err);
+            }
+        });
+
+        // Uses OpenStreetMap Nominatim API (Free, no API key needed)
+        async function getCoordinates(address) {
+            if (!address) return null;
+            try {
+                // Add a slight delay to respect API rate limits
+                await new Promise(r => setTimeout(r, 500));
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
+                const res = await fetch(url, { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+                const data = await res.json();
+                
+                if (data && data.length > 0) {
+                    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+                }
+            } catch (e) { 
+                console.error("Geocoding error for:", address, e); 
+            }
+            return null;
+        }
+
+        function showMap(pickupCoords, destCoords, durationHours) {
+            loading.style.display = 'none';
+            const map = L.map('map').setView(pickupCoords, 4);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            
+            L.marker(pickupCoords).addTo(map).bindPopup("<b>Pickup Location</b>").openPopup();
+            L.marker(destCoords).addTo(map).bindPopup("<b>Destination</b>");
+
+            const route = L.polyline([pickupCoords, destCoords], { color: 'blue', weight: 4, dashArray: '10,10' }).addTo(map);
+            
+            // Automatically zoom the map so both points are visible
+            map.fitBounds(route.getBounds(), { padding: [50, 50] });
+
+            const blinkingIcon = L.divIcon({ className: "blinking-dot", iconSize: [16, 16], iconAnchor: [8, 8] });
+            const pointer = L.marker(pickupCoords, { icon: blinkingIcon }).addTo(map);
+            
+            const totalSeconds = durationHours * 3600;
+
+            db.ref("deliveries/" + code).once("value").then(snap => {
+                let data = snap.val();
+                let startTime = data.startTime || Date.now();
+                movePointer(startTime, pickupCoords, destCoords, pointer, totalSeconds);
+            });
+        }
+
+        function movePointer(startTime, pickupCoords, destCoords, pointer, totalSeconds) {
+            const latStep = (destCoords[0] - pickupCoords[0]) / totalSeconds;
+            const lngStep = (destCoords[1] - pickupCoords[1]) / totalSeconds;
+
+            function tick() {
+                db.ref("deliveries/" + code).once("value").then(snap => {
+                    const data = snap.val();
+                    const paused = data.trackingPaused || false;
+                    const elapsedBeforePause = data.elapsedBeforePause || 0;
+                    const resumeAt = data.resumeAt || startTime;
+                    let elapsed = paused ? elapsedBeforePause : elapsedBeforePause + Math.floor((Date.now() - resumeAt) / 1000);
+
+                    if (elapsed >= totalSeconds) {
+                        pointer.setLatLng(destCoords);
+                        updateCountdown(0, paused);
+                        return;
+                    }
+                    const newLat = pickupCoords[0] + latStep * elapsed;
+                    const newLng = pickupCoords[1] + lngStep * elapsed;
+                    pointer.setLatLng([newLat, newLng]);
+                    updateCountdown(totalSeconds - elapsed, paused);
+                    setTimeout(tick, 1000);
+                });
+            }
+            tick();
+        }
+
+        function updateCountdown(seconds, paused = false) {
+            let countdown = document.getElementById("countdown");
+            if (!countdown) {
+                countdown = document.createElement("div");
+                countdown.id = "countdown";
+                countdown.style.cssText = "position:absolute;bottom:10px;left:10px;padding:10px 20px;background:rgba(0,0,0,0.7);color:#fff;font-weight:bold;border-radius:8px;z-index:999;";
+                document.body.appendChild(countdown);
+            }
+            if (paused) countdown.innerText = "⏸️ Paused";
+            else if (seconds <= 0) countdown.innerText = "Delivered ✅";
+            else {
+                const hrs = Math.floor(seconds / 3600), mins = Math.floor((seconds % 3600) / 60), secs = seconds % 60;
+                countdown.innerText = `ETA: ${hrs}h ${mins}m ${secs}s`;
+            }
+        }
+    </script>
+</body>
+</html>

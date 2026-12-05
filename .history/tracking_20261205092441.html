@@ -1,0 +1,133 @@
+<!-- DEVELOPED AND DESIGNED BY ME : CHRISTIAN TREASURE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Package | FedEx</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; line-height: 1.6; color: #333; }
+        .loader { border: 6px solid #f3f3f3; border-top: 6px solid #4B0082; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+        #loadingSection { text-align: center; padding: 100px 20px; }
+        #resultSection, #notFound { max-width: 1000px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .result-container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .info-box { flex: 1 1 300px; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9; }
+        .info-item { margin-bottom: 12px; font-size: 15px; display: flex; justify-content: space-between; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        .btn-container { margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn { background-color: #4B0082; color: #fff; padding: 12px 20px; border: none; border-radius: 5px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn:hover { background-color: #3a006d; }
+        
+        #fs-chat-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 9998; border: 0; border-radius: 999px; background: #1b1712; color: #fff; padding: 14px 18px; box-shadow: 0 8px 28px #0003; display: flex; gap: 10px; align-items: center; font: 600 14px sans-serif; cursor: pointer; }
+        #fs-chat-launcher .fs-chat-dot { width: 9px; height: 9px; border-radius: 50%; background: #d9ae5f; }
+        #fs-chat-panel { position: fixed; right: 22px; bottom: 82px; width: min(360px, calc(100vw - 28px)); height: min(500px, calc(100vh - 115px)); z-index: 9999; background: #fff; border: 1px solid #e6dcc2; border-radius: 14px; box-shadow: 0 18px 60px #0003; display: none; overflow: hidden; font: 14px sans-serif; color: #2b2419; }
+        #fs-chat-panel.fs-open { display: flex; flex-direction: column; }
+        .fs-chat-head { background: #1b1712; color: #fff; padding: 16px; display: flex; justify-content: space-between; }
+        .fs-chat-head strong { display: block; font-size: 14px; }
+        .fs-chat-head small { display: block; color: #d9ae5f; font-size: 11px; }
+        #fs-chat-close { border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; }
+        #fs-chat-messages { padding: 14px; flex: 1; overflow: auto; background: #fbf7ee; display: flex; flex-direction: column; gap: 9px; }
+        .fs-chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; line-height: 1.45; }
+        .fs-chat-msg.fs-user { align-self: flex-end; background: #1b1712; color: #fff; border-bottom-right-radius: 3px; }
+        .fs-chat-msg.fs-admin { align-self: flex-start; background: #fff; border: 1px solid #e6dcc2; border-bottom-left-radius: 3px; }
+        .fs-chat-time { display: block; font-size: 10px; opacity: .65; margin-top: 5px; }
+        #fs-chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eee5d2; background: #fff; }
+        #fs-chat-input { min-width: 0; flex: 1; resize: none; border: 1px solid #ddd2ba; border-radius: 9px; padding: 10px; }
+        #fs-chat-send { border: 0; border-radius: 9px; background: #b8862e; color: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+        .fs-chat-note { padding: 8px 14px; font-size: 11px; color: #77695a; background: #fff; border-top: 1px solid #f1eadb; }
+    </style>
+</head>
+<body>
+    <div id="loadingSection">
+        <h2>Tracking your package...</h2>
+        <div class="loader"></div>
+    </div>
+
+    <div id="resultSection" class="hidden">
+        <h2>📦 Delivery Details</h2>
+        <div class="result-container">
+            <div class="info-box">
+                <h3>Sender Info</h3>
+                <div class="info-item"><span>Name:</span> <span id="senderName"></span></div>
+                <div class="info-item"><span>Phone:</span> <span id="senderPhone"></span></div>
+                <div class="info-item"><span>Email:</span> <span id="senderEmail"></span></div>
+                <div class="info-item"><span>Location:</span> <span id="senderLocation"></span></div>
+            </div>
+            <div class="info-box">
+                <h3>Receiver Info</h3>
+                <div class="info-item"><span>Name:</span> <span id="receiverName"></span></div>
+                <div class="info-item"><span>Phone:</span> <span id="receiverPhone"></span></div>
+                <div class="info-item"><span>Email:</span> <span id="receiverEmail"></span></div>
+                <div class="info-item"><span>Address:</span> <span id="receiverAddress"></span></div>
+            </div>
+            <div class="info-box">
+                <h3>Package Info</h3>
+                <div class="info-item"><span>Sent:</span> <span id="sentTime"></span></div>
+                <div class="info-item"><span>Current Loc:</span> <span id="currentLoc"></span></div>
+                <div class="info-item"><span>Destination:</span> <span id="destination"></span></div>
+                <div class="info-item"><span>Condition:</span> <span id="condition"></span></div>
+            </div>
+        </div>
+        <div class="btn-container">
+            <button class="btn" onclick="goToMap()">📍 Track Package Visually</button>
+            <a href="index.html" class="btn">🔙 Back to Home</a>
+        </div>
+    </div>
+
+    <div id="notFound" class="hidden" style="text-align:center;">
+        <h2>❌ Tracking ID not found!</h2>
+        <p>Please make sure you entered the correct code.</p>
+        <a href="index.html" class="btn" style="margin-top:20px;">🔙 Back to Home</a>
+    </div>
+
+    <script type="module" src="live-chat.js" data-chat-mode="guest"></script>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        window.goToMap = async function() {
+            const code = sessionStorage.getItem("trackingCode");
+            if (!code) return;
+            const snapshot = await get(ref(db, "deliveries/" + code));
+            const data = snapshot.val();
+            if (data && !data.startTime) {
+                await update(ref(db, "deliveries/" + code), { startTime: Date.now() });
+            }
+            window.location.href = `track-visual.html?code=${code}`;
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const code = sessionStorage.getItem("trackingCode");
+            if (!code) { showNotFound(); return; }
+            
+            setTimeout(async () => {
+                try {
+                    const snapshot = await get(ref(db, "deliveries/" + code));
+                    const data = snapshot.val();
+                    if (data) {
+                        const setTxt = (id, val) => document.getElementById(id).textContent = val || "N/A";
+                        setTxt('senderName', data.senderName); setTxt('senderPhone', data.senderPhone); setTxt('senderEmail', data.senderEmail); setTxt('senderLocation', data.senderLocation);
+                        setTxt('receiverName', data.receiverName); setTxt('receiverPhone', data.receiverPhone); setTxt('receiverEmail', data.receiverEmail); setTxt('receiverAddress', data.receiverAddress);
+                        setTxt('sentTime', data.sentTime); setTxt('currentLoc', data.currentLoc); setTxt('destination', data.destination); setTxt('condition', data.condition);
+                        
+                        document.getElementById('loadingSection').classList.add('hidden');
+                        document.getElementById('resultSection').classList.remove('hidden');
+                    } else {
+                        showNotFound();
+                    }
+                } catch (e) { showNotFound(); }
+            }, 1000);
+        });
+
+        function showNotFound() {
+            document.getElementById('loadingSection').classList.add('hidden');
+            document.getElementById('notFound').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

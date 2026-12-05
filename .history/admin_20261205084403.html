@@ -1,0 +1,179 @@
+<!-- DEVELOPED AND DESIGNED BY ME : CHRISTIAN TREASURE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Generate Tracking Code</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        h2 { font-size: 25px; margin: auto; display: flex; padding-top: 20px; justify-content: center; text-align: center; }
+        .form-container { max-width: 1200px; margin: auto; padding: 20px; }
+        .admin-table { display: flex; flex-wrap: wrap; gap: 30px; justify-content: space-between; width: 100%; }
+        .admin-table td { padding: 10px; }
+        .form-section { flex: 1; min-width: 320px; }
+        .form-section table { width: 100%; }
+        .form-section h3 { margin-bottom: 10px; color: #4B0082; font-size: 25px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+        label { font-weight: bold; font-size: 15px; }
+        input { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { margin-top: 30px; padding: 14px 24px; background: #4B0082; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; width: fit-content; }
+        .btn:hover { background: #3a006d; }
+        .code-box { margin-top: 20px; }
+        .code-box button { margin-left: 10px; padding: 5px 12px; cursor: pointer; background: #4B0082; color: #fff; border: none; border-radius: 4px; }
+        @media (max-width: 768px) {
+            .admin-table { flex-direction: column; gap: 20px; }
+            .form-section { width: 100%; }
+            input { font-size: 16px; }
+            label { font-size: 15px; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Internal logistics tool: used by staff to register a shipment and
+         issue a tracking reference to the customer. Not a consumer-facing page. -->
+    <h2>🚚 Admin: Generate Tracking Code</h2>
+    <div class="form-container">
+        <form id="trackingForm">
+            <div class="admin-table">
+                <div class="form-section">
+                    <h3>Sender Info</h3>
+                    <table>
+                        <tr><td><label for="senderName">Sender Name</label></td><td><input type="text" id="senderName" required></td></tr>
+                        <tr><td><label for="senderPhone">Sender Phone</label></td><td><input type="tel" id="senderPhone" required pattern="[0-9]{10,15}"></td></tr>
+                        <tr><td><label for="senderEmail">Sender Email</label></td><td><input type="email" id="senderEmail" required></td></tr>
+                        <tr><td><label for="senderLocation">Sender Location</label></td><td><input type="text" id="senderLocation" required></td></tr>
+                    </table>
+                </div>
+                <div class="form-section">
+                    <h3>Receiver Info</h3>
+                    <table>
+                        <tr><td><label for="receiverName">Receiver Name</label></td><td><input type="text" id="receiverName" required></td></tr>
+                        <tr><td><label for="receiverPhone">Receiver Phone</label></td><td><input type="tel" id="receiverPhone" required pattern="[0-9]{10,15}"></td></tr>
+                        <tr><td><label for="receiverEmail">Receiver Email</label></td><td><input type="email" id="receiverEmail" required></td></tr>
+                        <tr><td><label for="receiverAddress">Receiver Address</label></td><td><input type="text" id="receiverAddress" required></td></tr>
+                    </table>
+                </div>
+                <div class="form-section">
+                    <h3>Package Info</h3>
+                    <table>
+                        <tr><td><label for="sentTime">Sent Time</label></td><td><input type="datetime-local" id="sentTime" required></td></tr>
+                        <tr><td><label for="pickupTime">Pickup Time</label></td><td><input type="datetime-local" id="pickupTime" required></td></tr>
+                        <tr><td><label for="pickupLoc">Pickup Location</label></td><td><input type="text" id="pickupLoc" required></td></tr>
+                        <tr><td><label for="currentLoc">Current Location</label></td><td><input type="text" id="currentLoc" required></td></tr>
+                        <tr><td><label for="destination">Destination</label></td><td><input type="text" id="destination" required></td></tr>
+                        <tr><td><label for="weight">Weight (kg)</label></td><td><input type="number" id="weight" required></td></tr>
+                        <tr><td><label for="condition">Package Condition</label></td><td><input type="text" id="condition" required></td></tr>
+                        <tr><td><label for="selected">Hold</label></td><td><input type="text" id="selected" required></td></tr>
+                    </table>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="generateCode(event)">Generate Code</button>
+            <div id="codeDisplay"></div>
+        </form>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAm5oMFLKgo_T8JnQ67ZWr84Li_xSVMzIk",
+            authDomain: "tracking-code-d451f.firebaseapp.com",
+            databaseURL: "https://tracking-code-d451f-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "tracking-code-d451f",
+            storageBucket: "tracking-code-d451f.firebasestorage.app",
+            messagingSenderId: "215766794609",
+            appId: "1:215766794609:web:c67f12a8fc04cbe5ac36d0",
+            measurementId: "G-G5Q85P2134"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        let generatedCode = "";
+
+        function generateCode(event) {
+            if (event) event.preventDefault();
+
+            const fields = [
+                'senderName', 'senderPhone', 'senderEmail', 'senderLocation',
+                'receiverName', 'receiverPhone', 'receiverEmail', 'receiverAddress',
+                'sentTime', 'pickupTime', 'pickupLoc', 'currentLoc', 'destination',
+                'weight', 'condition', 'selected'
+            ];
+
+            let data = {};
+            fields.forEach(id => {
+                const input = document.getElementById(id);
+                data[id] = input ? input.value.trim() : "";
+            });
+
+            // Basic sanity check so the button does something visible even on bad input
+            if (!data.senderName || !data.receiverName || !data.destination) {
+                alert("Please fill in at least the sender, receiver and destination fields.");
+                return;
+            }
+
+            document.querySelector(".code-box")?.remove();
+
+            const btn = document.querySelector(".btn");
+            btn.disabled = true;
+            const originalText = btn.innerText;
+            btn.innerText = "Generating...";
+
+            // Small delay only so the UI shows "Generating..." — not a fake timer
+            setTimeout(() => {
+                generatedCode = "TRK" + String(Math.floor(Math.random() * 1_000_000_000)).padStart(9, "0");
+
+                firebase.database().ref("deliveries/" + generatedCode).set(data)
+                    .then(() => {
+                        // Mark tracking as active for this shipment.
+                        // This MUST live inside .then(), otherwise it runs on page load
+                        // with an empty generatedCode and breaks the whole script.
+                        return firebase.database()
+                            .ref("deliveries/" + generatedCode + "/trackingPaused")
+                            .set(false);
+                    })
+                    .then(() => {
+                        showCode(generatedCode);
+                        btn.disabled = false;
+                        btn.innerText = originalText;
+                    })
+                    .catch((error) => {
+                        alert("❌ Failed to save tracking info.");
+                        console.error("Firebase error:", error);
+                        btn.disabled = false;
+                        btn.innerText = originalText;
+                    });
+            }, 300);
+        }
+
+        function showCode(code) {
+            const container = document.createElement("div");
+            container.className = "code-box";
+            container.innerHTML = `
+                <p><strong>Tracking Code:</strong> <span id="theCode">${code}</span></p>
+                <button onclick="copyCode(this)">Copy</button>
+            `;
+            document.getElementById("trackingForm").appendChild(container);
+        }
+
+        function copyCode(btn) {
+            const codeText = document.getElementById("theCode").innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                btn.innerText = "Copied!";
+                setTimeout(() => { btn.innerText = "Copy"; }, 2000);
+            }).catch(() => {
+                // Fallback for non-HTTPS or old browsers
+                const range = document.createRange();
+                range.selectNode(document.getElementById("theCode"));
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand("copy");
+                btn.innerText = "Copied!";
+                setTimeout(() => { btn.innerText = "Copy"; }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

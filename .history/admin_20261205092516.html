@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | FedEx Support</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        .hidden { display: none !important; }
+        h2 { font-size: 25px; text-align: center; padding-top: 20px; color: #333; }
+        .form-container { max-width: 1200px; margin: auto; padding: 20px; }
+        .admin-table { display: flex; flex-wrap: wrap; gap: 30px; }
+        .form-section { flex: 1; min-width: 320px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .form-section h3 { color: #4B0082; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 8px 0; }
+        label { font-weight: bold; font-size: 14px; color: #555; }
+        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { margin-top: 30px; padding: 14px 24px; background: #4B0082; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .btn:hover { background: #3a006d; }
+        .code-box { margin-top: 20px; padding: 15px; background: #e6f9e6; border: 1px solid #2F7A4A; border-radius: 5px; color: #333; }
+        .code-box button { margin-left: 15px; padding: 5px 12px; cursor: pointer; background: #2F7A4A; color: #fff; border: none; border-radius: 4px; }
+        
+        /* Chat Inbox */
+        #adminPanel { display: flex; gap: 20px; max-width: 1400px; margin: 20px auto; padding: 0 20px; height: calc(100vh - 100px); }
+        #chatList { flex: 0 0 300px; background: #fff; border-radius: 8px; padding: 15px; overflow-y: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        #chatList h3 { margin-top: 0; color: #4B0082; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .chat-item { padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; border-radius: 4px; }
+        .chat-item:hover { background: #f9f9f9; }
+        .chat-item.active { background: #f0e6ff; border-left: 4px solid #4B0082; }
+        .chat-item strong { display: block; color: #333; }
+        .chat-item small { color: #777; font-size: 12px; display: block; margin-top: 4px; }
+        #chatView { flex: 1; background: #fff; border-radius: 8px; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        #chatTitle { padding: 15px; margin: 0; border-bottom: 1px solid #eee; color: #4B0082; }
+        #adminMessages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #fafafa; }
+        .admin-msg { max-width: 70%; padding: 12px 16px; border-radius: 12px; line-height: 1.4; }
+        .admin-msg.user { align-self: flex-start; background: #e9e9eb; color: #000; border-bottom-left-radius: 2px; }
+        .admin-msg.admin { align-self: flex-end; background: #4B0082; color: #fff; border-bottom-right-radius: 2px; }
+        #adminReplyForm { display: flex; gap: 10px; padding: 15px; border-top: 1px solid #eee; background: #fff; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+        #adminReplyForm input { flex: 1; margin: 0; border-radius: 20px; padding: 10px 20px; background: #f4f4f4; border: 1px solid #ddd; }
+        #adminReplyForm button { margin: 0; padding: 10px 25px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginSection" style="max-width: 400px; margin: 100px auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);">
+        <h2 style="padding-top: 0; margin-bottom: 20px;">🔐 Admin Login</h2>
+        <input type="email" id="adminEmail" placeholder="Admin Email" style="margin-bottom: 15px;">
+        <input type="password" id="adminPassword" placeholder="Password" style="margin-bottom: 15px;">
+        <button class="btn" style="width:100%; margin-top:0;" onclick="adminLogin()">Sign In</button>
+        <p id="loginError" style="color: red; text-align: center; margin-top: 15px; font-size: 14px;"></p>
+        <p style="text-align: center; font-size: 14px;"><a href="index.html" style="color: #4B0082;">← Back to Website</a></p>
+    </div>
+
+    <!-- ADMIN CONTENT -->
+    <div id="adminContent" class="hidden">
+        <!-- Chat Inbox -->
+        <div id="adminPanel">
+            <div id="chatList">
+                <h3>💬 Live Chats</h3>
+                <div id="chatItems"><p style="color:#999;font-size:14px;">No conversations yet.</p></div>
+            </div>
+            <div id="chatView">
+                <h3 id="chatTitle">Select a conversation</h3>
+                <div id="adminMessages"></div>
+                <form id="adminReplyForm" onsubmit="sendAdminReply(event)">
+                    <input type="text" id="adminReplyInput" placeholder="Type your reply…" disabled>
+                    <button type="submit" id="adminReplyBtn" class="btn" disabled>Send</button>
+                </form>
+            </div>
+        </div>
+
+        <hr style="max-width:1200px;margin:30px auto;border:1px solid #ddd;">
+
+        <!-- Tracking Generator -->
+        <h2>🚚 Generate Tracking Code</h2>
+        <div class="form-container">
+            <form id="trackingForm">
+                <div class="admin-table">
+                    <div class="form-section">
+                        <h3>Sender Info</h3>
+                        <table>
+                            <tr><td><label>Sender Name</label></td><td><input type="text" id="senderName" required></td></tr>
+                            <tr><td><label>Sender Phone</label></td><td><input type="tel" id="senderPhone" required></td></tr>
+                            <tr><td><label>Sender Email</label></td><td><input type="email" id="senderEmail" required></td></tr>
+                            <tr><td><label>Sender Location</label></td><td><input type="text" id="senderLocation" required></td></tr>
+                        </table>
+                    </div>
+                    <div class="form-section">
+                        <h3>Receiver Info</h3>
+                        <table>
+                            <tr><td><label>Receiver Name</label></td><td><input type="text" id="receiverName" required></td></tr>
+                            <tr><td><label>Receiver Phone</label></td><td><input type="tel" id="receiverPhone" required></td></tr>
+                            <tr><td><label>Receiver Email</label></td><td><input type="email" id="receiverEmail" required></td></tr>
+                            <tr><td><label>Receiver Address</label></td><td><input type="text" id="receiverAddress" required></td></tr>
+                        </table>
+                    </div>
+                    <div class="form-section">
+                        <h3>Package Info</h3>
+                        <table>
+                            <tr><td><label>Sent Time</label></td><td><input type="datetime-local" id="sentTime" required></td></tr>
+                            <tr><td><label>Pickup Location</label></td><td><input type="text" id="pickupLoc" required></td></tr>
+                            <tr><td><label>Current Location</label></td><td><input type="text" id="currentLoc" required></td></tr>
+                            <tr><td><label>Destination</label></td><td><input type="text" id="destination" required></td></tr>
+                            <tr><td><label>Weight (kg)</label></td><td><input type="number" id="weight" required></td></tr>
+                            <tr><td><label>Condition</label></td><td><input type="text" id="condition" required></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <button type="button" class="btn" onclick="generateCode(event)">Generate Code</button>
+                <div id="codeDisplay"></div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, set, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // --- 1. SIMPLE ADMIN LOGIN ---
+        window.adminLogin = function() {
+            const email = document.getElementById("adminEmail").value.trim();
+            const pass = document.getElementById("adminPassword").value;
+            
+            // Change these values to whatever you want your login to be
+            if (email === "admin@fedex.com" && pass === "FedEx2025!") {
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("adminContent").classList.remove("hidden");
+                initAdminChat();
+            } else {
+                document.getElementById("loginError").textContent = "Invalid email or password.";
+            }
+        };
+
+        // --- 2. CHAT INBOX LOGIC ---
+        let currentChatId = null;
+        let messagesUnsub = null;
+
+        function initAdminChat() {
+            const chatsRef = ref(db, "liveChats");
+            onValue(chatsRef, (snapshot) => {
+                const itemsEl = document.getElementById("chatItems");
+                const chats = snapshot.val();
+                if (!chats) {
+                    itemsEl.innerHTML = '<p style="color:#999;font-size:14px;">No conversations yet.</p>';
+                    return;
+                }
+                itemsEl.innerHTML = "";
+                Object.keys(chats).forEach((chatId) => {
+                    const chat = chats[chatId];
+                    const div = document.createElement("div");
+                    div.className = "chat-item" + (currentChatId === chatId ? " active" : "");
+                    div.innerHTML = `<strong>${chat.ownerName || "Visitor"}</strong>
+                        <small>${chat.lastMessage || "No messages"}</small>`;
+                    div.onclick = () => openAdminChat(chatId, chat.ownerName || "Visitor");
+                    itemsEl.appendChild(div);
+                });
+            });
+        }
+
+        function openAdminChat(chatId, name) {
+            currentChatId = chatId;
+            document.getElementById("chatTitle").textContent = "Chat with " + name;
+            document.getElementById("adminReplyInput").disabled = false;
+            document.getElementById("adminReplyBtn").disabled = false;
+
+            if (messagesUnsub) messagesUnsub();
+            const msgsRef = ref(db, `liveChats/${chatId}/messages`);
+            messagesUnsub = onValue(msgsRef, (snapshot) => {
+                const box = document.getElementById("adminMessages");
+                box.innerHTML = "";
+                const msgs = snapshot.val();
+                if (msgs) {
+                    Object.keys(msgs).forEach((k) => {
+                        const m = msgs[k];
+                        const div = document.createElement("div");
+                        div.className = "admin-msg " + (m.senderRole === "admin" ? "admin" : "user");
+                        div.textContent = m.text;
+                        box.appendChild(div);
+                    });
+                }
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        window.sendAdminReply = async function (e) {
+            e.preventDefault();
+            if (!currentChatId) return;
+            const input = document.getElementById("adminReplyInput");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+            try {
+                await push(ref(db, `liveChats/${currentChatId}/messages`), {
+                    text, senderRole: "admin", createdAt: Date.now()
+                });
+                await update(ref(db, `liveChats/${currentChatId}`), {
+                    lastMessage: text, updatedAt: Date.now()
+                });
+            } catch (err) { alert("Failed to send: " + err.message); }
+        };
+
+        // --- 3. TRACKING CODE GENERATOR ---
+        window.generateCode = function (event) {
+            event.preventDefault();
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','sentTime','pickupLoc','currentLoc','destination','weight','condition'];
+            let data = {};
+            fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
+
+            if (!data.senderName || !data.receiverName || !data.destination) {
+                alert("Fill in sender, receiver, and destination."); return;
+            }
+
+            document.querySelector(".code-box")?.remove();
+            const btn = document.querySelector(".btn");
+            const originalText = btn.innerText;
+            btn.disabled = true; btn.innerText = "Generating...";
+
+            const code = "TRK" + String(Math.floor(Math.random() * 1_000_000_000)).padStart(9, "0");
+
+            set(ref(db, "deliveries/" + code), data)
+                .then(() => set(ref(db, `deliveries/${code}/trackingPaused`), false))
+                .then(() => {
+                    const container = document.createElement("div");
+                    container.className = "code-box";
+                    container.innerHTML = `<p><strong>Tracking Code:</strong> <span id="theCode">${code}</span></p>
+                        <button onclick="navigator.clipboard.writeText('${code}');this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',2000)">Copy</button>`;
+                    document.getElementById("trackingForm").appendChild(container);
+                    btn.disabled = false; btn.innerText = originalText;
+                })
+                .catch((err) => { alert("Failed to save: " + err.message); btn.disabled = false; btn.innerText = originalText; });
+        };
+    </script>
+</body>
+</html>

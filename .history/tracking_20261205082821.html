@@ -1,0 +1,223 @@
+<!-- DEVELOPED AND DESIGNED BY ME : CHRISTIAN TREASURE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Package</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #4B0082;
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+        #notFound {
+            max-width: 800px; background: #fff; margin: 20px auto;
+            padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        a { text-decoration: none; }
+        #loadingSection { text-align: center; padding: 40px 20px; }
+        .result-container {
+            display: flex; justify-content: space-between; flex-wrap: wrap;
+            gap: 20px; background: #fff; padding: 30px;
+            border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .info-box {
+            flex: 1 1 200px; min-width: 200px; padding: 15px;
+            border: 1px solid #ddd; border-radius: 8px; background: #f9f9f9;
+        }
+        .info-item {
+            margin-bottom: 10px; font-size: 15px; display: flex;
+            flex-wrap: wrap; align-items: flex-start; gap: 5px; word-break: break-word;
+        }
+        .info-item span { font-weight: normal; color: #333; }
+        .btn-container { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn {
+            background-color: #4B0082; color: #fff; padding: 10px 18px;
+            border: none; border-radius: 5px; font-size: 15px;
+            cursor: pointer; transition: background-color 0.3s;
+        }
+        .btn:hover { background-color: #3a006d; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            h2, h3 { font-size: 22px; }
+            p { font-size: 15px; padding-left: 0; }
+            #resultSection, #notFound { margin: 15px 10px; padding: 15px; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingSection">
+        <h2>Tracking your package...</h2>
+        <div class="loader"></div>
+    </div>
+
+    <div id="resultSection" class="hidden">
+        <div id="google_translate_element"></div>
+        <h2>📦 Delivery Details</h2>
+        <div class="result-container">
+            <div class="info-box">
+                <h3><i class="fas fa-male" style="color:#4B0082;"></i> Sender's Information</h3>
+                <p><i class="fas fa-user"></i> <strong>Name:</strong> <span id="senderName"></span></p>
+                <p><i class="fas fa-phone"></i> <strong>Phone:</strong> <span id="senderPhone"></span></p>
+                <p><i class="fas fa-envelope"></i> <strong>Email:</strong> <span id="senderEmail"></span></p>
+                <p><i class="fas fa-location-dot"></i> <strong>Location:</strong> <span id="senderLocation"></span></p>
+            </div>
+            <div class="info-box">
+                <h3><i class="fas fa-female" style="color:#4B0082;"></i> Receiver's Information</h3>
+                <p><i class="fas fa-user"></i> <strong>Name:</strong> <span id="receiverName"></span></p>
+                <p><i class="fas fa-phone"></i> <strong>Phone:</strong> <span id="receiverPhone"></span></p>
+                <p><i class="fas fa-envelope"></i> <strong>Email:</strong> <span id="receiverEmail"></span></p>
+                <p><i class="fas fa-house"></i> <strong>Address:</strong> <span id="receiverAddress"></span></p>
+            </div>
+            <div class="info-box">
+                <h3><i class="fas fa-box" style="color:#4B0082;"></i> Package Information</h3>
+                <div class="info-item"><strong>Sent Time:</strong><span id="sentTime"></span></div>
+                <div class="info-item"><strong>Pickup Time:</strong><span id="pickupTime"></span></div>
+                <div class="info-item"><strong>Pickup Location:</strong><span id="pickupLoc"></span></div>
+                <div class="info-item"><strong>Current Location:</strong><span id="currentLoc"></span></div>
+                <div class="info-item"><strong>Destination:</strong><span id="destination"></span></div>
+                <div class="info-item"><strong>Weight (kg):</strong><span id="weight"></span></div>
+                <div class="info-item"><strong>Condition:</strong><span id="condition"></span></div>
+                <div class="info-item"><strong>Selected Packages:</strong><span id="selected"></span></div>
+            </div>
+        </div>
+        <div class="btn-container">
+            <button class="btn" onclick="goToMap()">📍 Track Package Visually</button>
+            <a href="index.html" class="btn">🔙 Back to Home</a>
+        </div>
+    </div>
+
+    <div id="notFound" class="hidden">
+        <h2>❌ Tracking ID not found!</h2>
+        <p>Please make sure you entered the correct code.</p>
+        <a href="index.html" class="btn">🔙 Back to Home</a>
+    </div>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,es,fr,ar,hi,pt,ru,bn,zh-CN,zh-TW,ur,ja,de,ko,tr,vi,it,tl,sw,ha,yo,ig',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        function goToMap() {
+            const code = sessionStorage.getItem("trackingCode");
+            if (!code) return alert("No tracking code found.");
+            const now = Date.now();
+            const ref = firebase.database().ref("deliveries/" + code);
+            ref.once("value").then(snapshot => {
+                const data = snapshot.val();
+                if (!data.startTime) {
+                    ref.update({ startTime: now }).then(() => {
+                        window.location.href = `track-visual.html?code=${code}`;
+                    });
+                } else {
+                    window.location.href = `track-visual.html?code=${code}`;
+                }
+            });
+        }
+
+        async function downloadPDF() {
+            const result = document.getElementById('resultSection');
+            const canvas = await html2canvas(result);
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save("TrackingDetails.pdf");
+        }
+    </script>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAm5oMFLKgo_T8JnQ67ZWr84Li_xSVMzIk",
+            authDomain: "tracking-code-d451f.firebaseapp.com",
+            databaseURL: "https://tracking-code-d451f-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "tracking-code-d451f",
+            storageBucket: "tracking-code-d451f.firebasestorage.app",
+            messagingSenderId: "215766794609",
+            appId: "1:215766794609:web:c67f12a8fc04cbe5ac36d0",
+            measurementId: "G-G5Q85P2134"
+        };
+        firebase.initializeApp(firebaseConfig);
+    </script>
+
+    <script>
+        console.log("Tracking JS loaded!");
+        window.addEventListener('DOMContentLoaded', () => {
+            const code = sessionStorage.getItem("trackingCode");
+            console.log("Code from sessionStorage:", code);
+            if (!code) { showNotFound(); return; }
+            setTimeout(() => {
+                firebase.database().ref("deliveries/" + code).once("value")
+                    .then(snapshot => {
+                        const data = snapshot.val();
+                        if (data) {
+                            setText('senderName', data.senderName);
+                            setText('senderPhone', data.senderPhone);
+                            setText('senderEmail', data.senderEmail);
+                            setText('senderLocation', data.senderLocation);
+                            setText('receiverName', data.receiverName);
+                            setText('receiverPhone', data.receiverPhone);
+                            setText('receiverEmail', data.receiverEmail);
+                            setText('receiverAddress', data.receiverAddress);
+                            setText('sentTime', formatDateTime(data.sentTime));
+                            setText('pickupTime', formatDateTime(data.pickupTime));
+                            setText('pickupLoc', data.pickupLoc);
+                            setText('currentLoc', data.currentLoc);
+                            setText('destination', data.destination);
+                            setText('weight', data.weight);
+                            setText('condition', data.condition);
+                            setText('selected', data.selected);
+                            document.getElementById('loadingSection').classList.add('hidden');
+                            document.getElementById('resultSection').classList.remove('hidden');
+                        } else {
+                            showNotFound();
+                        }
+                    })
+                    .catch(error => { console.error("Firebase error:", error); showNotFound(); });
+            }, 2000);
+        });
+
+        function showNotFound() {
+            document.getElementById('loadingSection').classList.add('hidden');
+            document.getElementById('notFound').classList.remove('hidden');
+        }
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            el.textContent = value ? value : "N/A";
+        }
+        function formatDateTime(value) {
+            const date = new Date(value);
+            return isNaN(date) ? value : date.toLocaleString();
+        }
+    </script>
+</body>
+</html>
