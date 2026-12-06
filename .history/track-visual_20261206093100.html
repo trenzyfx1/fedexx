@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tracking Visual Map | FedEx</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f8f8f8; }
+        #map { height: 100vh; width: 100%; }
+        .loader { text-align: center; padding: 20px; font-size: 18px; font-weight: bold; color: #4d148c; }
+        .blinking-dot { background-color: red; border-radius: 50%; width: 16px; height: 16px; animation: blink 1s infinite; box-shadow: 0 0 6px red; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div class="loader" id="loading">Loading map and tracking info...</div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- EmailJS Library -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <script>
+        // IMPORTANT: Make sure these match your new Firebase Project
+        const firebaseConfig = {
+            apiKey: "AIzaSyDz7zmX0DDbCJWQsgU0QKthLpuaw6m2N7g",
+            authDomain: "fedex-site.firebaseapp.com",
+            databaseURL: "https://fedex-site-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "fedex-site",
+            storageBucket: "fedex-site.firebasestorage.app",
+            messagingSenderId: "446424310716",
+            appId: "1:446424310716:web:98c762ee149a3151bf81b9"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // --- EMAILJS CONFIGURATION ---
+        const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY_HERE";
+        const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID_HERE";
+        const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID_HERE";
+        
+        if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY_HERE") {
+            emailjs.init(EMAILJS_PUBLIC_KEY);
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const loading = document.getElementById('loading');
+
+        if (!code) loading.textContent = "No tracking code provided.";
+
+        db.ref("deliveries/" + code).once('value').then(async (snapshot) => {
+            const data = snapshot.val();
+            if (!data) { loading.textContent = "Tracking data not found."; return; }
+            
+            const pickupAddress = data.pickupLoc;
+            const destinationAddress = data.destination;
+            const durationHours = data.totalDurationHours || 72;
+
+            loading.textContent = "Locating pickup and destination...";
+
+            try {
+                const [pickupCoords, destCoords] = await Promise.all([ 
+                    getCoordinates(pickupAddress), 
+                    getCoordinates(destinationAddress) 
+                ]);
+
+                if (!pickupCoords || !destCoords) {
+                    loading.textContent = "Could not find the exact locations on the map. Please make sure the addresses are valid.";
+                    return;
+                }
+
+                showMap(pickupCoords, destCoords, durationHours, data);
+            } catch (err) {
+                loading.textContent = "Error loading map locations.";
+                console.error(err);
+            }
+        });
+
+        async function getCoordinates(address) {
+            if (!address) return null;
+            try {
+                await new Promise(r => setTimeout(r, 500));
+                const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
+                const res = await fetch(url, { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+                const data = await res.json();
+                if (data && data.length > 0) return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+            } catch (e) { console.error("Geocoding error:", e); }
+            return null;
+        }
+
+        function showMap(pickupCoords, destCoords, durationHours, fullData) {
+            loading.style.display = 'none';
+            const map = L.map('map').setView(pickupCoords, 4);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            
+            L.marker(pickupCoords).addTo(map).bindPopup("<b>Pickup Location</b>").openPopup();
+            L.marker(destCoords).addTo(map).bindPopup("<b>Destination</b>");
+
+            const route = L.polyline([pickupCoords, destCoords], { color: 'blue', weight: 4, dashArray: '10,10' }).addTo(map);
+            map.fitBounds(route.getBounds(), { padding: [50, 50] });
+
+            const blinkingIcon = L.divIcon({ className: "blinking-dot", iconSize: [16, 16], iconAnchor: [8, 8] });
+            const pointer = L.marker(pickupCoords, { icon: blinkingIcon }).addTo(map);
+            
+            const totalSeconds = durationHours * 3600;
+
+            db.ref("deliveries/" + code).once("value").then(snap => {
+                let data = snap.val();
+                let startTime = data.startTime || Date.now();
+                movePointer(startTime, pickupCoords, destCoords, pointer, totalSeconds, data);
+            });
+        }
+
+        function movePointer(startTime, pickupCoords, destCoords, pointer, totalSeconds, data) {
+            const latStep = (destCoords[0] - pickupCoords[0]) / totalSeconds;
+            const lngStep = (destCoords[1] - pickupCoords[1]) / totalSeconds;
+
+            function tick() {
+                db.ref("deliveries/" + code).once("value").then(snap => {
+                    const liveData = snap.val();
+                    const paused = liveData.trackingPaused || false;
+                    const elapsedBeforePause = liveData.elapsedBeforePause || 0;
+                    const resumeAt = liveData.resumeAt || startTime;
+                    let elapsed = paused ? elapsedBeforePause : elapsedBeforePause + Math.floor((Date.now() - resumeAt) / 1000);
+
+                    // Check if admin manually changed status to something that means it's finished
+                    const isManuallyFinished = liveData.productStatus && 
+                        !["In Transit", "On Hold"].includes(liveData.productStatus);
+
+                    if (elapsed >= totalSeconds || isManuallyFinished) {
+                        pointer.setLatLng(destCoords);
+                        updateCountdown(0, paused);
+                        
+                        if (!liveData.emailSent && data.receiverEmail) {
+                            sendArrivalEmail(data.receiverEmail, data.receiverName, code, data.product);
+                            db.ref("deliveries/" + code).update({ emailSent: true });
+                        }
+                        return; 
+                    }
+                    
+                    const newLat = pickupCoords[0] + latStep * elapsed;
+                    const newLng = pickupCoords[1] + lngStep * elapsed;
+                    pointer.setLatLng([newLat, newLng]);
+                    updateCountdown(totalSeconds - elapsed, paused, liveData.productStatus);
+                    setTimeout(tick, 1000);
+                });
+            }
+            tick();
+        }
+
+        function updateCountdown(seconds, paused = false, status = "In Transit") {
+            let countdown = document.getElementById("countdown");
+            if (!countdown) {
+                countdown = document.createElement("div");
+                countdown.id = "countdown";
+                countdown.style.cssText = "position:absolute;bottom:20px;left:20px;padding:15px 25px;background:rgba(75, 0, 130, 0.9);color:#fff;font-weight:bold;border-radius:8px;z-index:999;font-size:18px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);";
+                document.body.appendChild(countdown);
+            }
+            
+            // If admin selected a final status, show Delivered
+            const isManuallyFinished = status && !["In Transit", "On Hold"].includes(status);
+
+            if (isManuallyFinished || seconds <= 0) {
+                countdown.innerText = "✅ Package Delivered";
+                countdown.style.background = "rgba(39, 174, 96, 0.9)";
+            } 
+            else if (paused) {
+                countdown.innerText = "⏸️ Package is On Hold";
+                countdown.style.background = "rgba(243, 156, 18, 0.9)";
+            } 
+            else {
+                const hrs = Math.floor(seconds / 3600), mins = Math.floor((seconds % 3600) / 60), secs = seconds % 60;
+                countdown.innerText = `ETA: ${hrs}h ${mins}m ${secs}s`;
+                countdown.style.background = "rgba(75, 0, 130, 0.9)";
+            }
+        }
+
+        function sendArrivalEmail(toEmail, toName, code, product) {
+            if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY_HERE") return;
+            const templateParams = { to_email: toEmail, to_name: toName, tracking_code: code, product_name: product };
+            emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+                .then(response => { console.log("Email sent!", response.status); })
+                .catch(error => { console.error("Email failed:", error); });
+        }
+    </script>
+</body>
+</html>

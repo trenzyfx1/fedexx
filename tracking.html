@@ -44,7 +44,6 @@
         .btn-outline { background: transparent; border: 2px solid #4B0082; color: #4B0082; }
         .btn-outline:hover { background: #4B0082; color: #fff; }
         
-        /* Mobile Fix for Grid */
         @media (max-width: 768px) {
             .grid-layout { grid-template-columns: 1fr; }
             .info-row { flex-direction: column; gap: 4px; }
@@ -116,6 +115,8 @@
                     <div>
                         <div class="info-row"><span class="info-label">Product Name:</span> <span class="info-value" id="product" style="color:#4B0082; font-weight:bold;"></span></div>
                         <div class="info-row"><span class="info-label">Product Status:</span> <span class="info-value" id="productStatus"></span></div>
+                        <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
+                        <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
                         <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
                         <div class="info-row"><span class="info-label">Comment:</span> <span class="info-value" id="comment"></span></div>
                     </div>
@@ -169,15 +170,21 @@
                     if (data) {
                         const setTxt = (id, val) => document.getElementById(id).textContent = val || "N/A";
                         
-                        // Standard Info
                         setTxt('senderName', data.senderName); setTxt('senderPhone', data.senderPhone); setTxt('senderEmail', data.senderEmail); setTxt('senderLocation', data.senderLocation);
                         setTxt('receiverName', data.receiverName); setTxt('receiverPhone', data.receiverPhone); setTxt('receiverEmail', data.receiverEmail); setTxt('receiverAddress', data.receiverAddress);
                         
-                        // Product Info
-                        setTxt('product', data.product); setTxt('productStatus', data.productStatus); setTxt('description', data.description); setTxt('comment', data.comment);
+                        // Display new dropdown data
+                        setTxt('product', data.product); 
+                        setTxt('productStatus', data.productStatus); 
+                        setTxt('shippedBy', data.shippedBy); 
+                        setTxt('currency', data.currency); 
+                        setTxt('description', data.description); 
+                        setTxt('comment', data.comment);
                         
-                        // Package Info (FIXED: Now uses pickupLoc instead of currentLoc)
-                        setTxt('sentTime', data.sentTime); setTxt('pickupLoc', data.pickupLoc); setTxt('destination', data.destination); setTxt('condition', data.condition);
+                        setTxt('sentTime', data.sentTime); 
+                        setTxt('pickupLoc', data.pickupLoc); 
+                        setTxt('destination', data.destination); 
+                        setTxt('condition', data.condition);
                         
                         document.getElementById('loadingSection').classList.add('hidden');
                         document.getElementById('resultSection').classList.remove('hidden');
