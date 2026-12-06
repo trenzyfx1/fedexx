@@ -242,9 +242,29 @@
                                 <tr>
                                     <td><label>Currency</label>
                                         <select id="currency" required>
-                                            <option value="USD $">USD $</option>
-                                            <option value="EUR €">EUR €</option>
-                                            <option value="GBP £">GBP £</option>
+                                            <option value="USD $">USD $ (United States)</option>
+                                            <option value="EUR €">EUR € (Europe)</option>
+                                            <option value="GBP £">GBP £ (United Kingdom)</option>
+                                            <option value="CAD $">CAD $ (Canada)</option>
+                                            <option value="AUD $">AUD $ (Australia)</option>
+                                            <option value="NZD $">NZD $ (New Zealand)</option>
+                                            <option value="CHF">CHF (Switzerland)</option>
+                                            <option value="CNY ¥">CNY ¥ (China)</option>
+                                            <option value="TWD $">TWD $ (Taiwan)</option>
+                                            <option value="HKD $">HKD $ (Hong Kong)</option>
+                                            <option value="JPY ¥">JPY ¥ (Japan)</option>
+                                            <option value="KRW ₩">KRW ₩ (South Korea)</option>
+                                            <option value="INR ₹">INR ₹ (India)</option>
+                                            <option value="SGD $">SGD $ (Singapore)</option>
+                                            <option value="MYR RM">MYR RM (Malaysia)</option>
+                                            <option value="THB ฿">THB ฿ (Thailand)</option>
+                                            <option value="NOK kr">NOK kr (Norway)</option>
+                                            <option value="SEK kr">SEK kr (Sweden)</option>
+                                            <option value="DKK kr">DKK kr (Denmark)</option>
+                                            <option value="PLN zł">PLN zł (Poland)</option>
+                                            <option value="RUB ₽">RUB ₽ (Russia)</option>
+                                            <option value="BRL R$">BRL R$ (Brazil)</option>
+                                            <option value="MXN $">MXN $ (Mexico)</option>
                                         </select>
                                     </td>
                                 </tr>
@@ -261,7 +281,10 @@
                                 <tr><td><label>Comment</label><input type="text" id="comment" placeholder="Optional notes"></td></tr>
                                 <tr><td><label>Pickup Location</label><input type="text" id="pickupLoc" required></td></tr>
                                 <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
-                                <tr><td><label>Weight (kg)</label><input type="number" id="weight" required></td></tr>
+                                <tr><td><label>Quantity</label><input type="number" id="quantity" required placeholder="e.g. 1"></td></tr>
+                                <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
+                                <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
+                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
                             </table>
                         </div>
                     </div>
@@ -299,12 +322,16 @@
                 </div>
             </div>
 
+            <!-- UPDATED DETAILS GRID -->
             <div class="details-grid">
                 <p><strong>Sender:</strong> <span id="mdSender">--</span></p>
                 <p><strong>Receiver:</strong> <span id="mdReceiver">--</span></p>
                 <p><strong>Product:</strong> <span id="mdProduct">--</span></p>
-                <p><strong>Desc:</strong> <span id="mdDesc">--</span></p>
-                <p><strong>Comment:</strong> <span id="mdComment">--</span></p>
+                <p><strong>Qty:</strong> <span id="mdQty">--</span></p>
+                <p><strong>Weight:</strong> <span id="mdWeight">--</span></p>
+                <p><strong>Ship Cost:</strong> <span id="mdShipCost">--</span></p>
+                <p><strong>Total Freight:</strong> <span id="mdTotalFreight">--</span></p>
+                <p><strong>Currency:</strong> <span id="mdCurrency">--</span></p>
                 <p><strong>From:</strong> <span id="mdFrom">--</span></p>
                 <p><strong>To:</strong> <span id="mdTo">--</span></p>
             </div>
@@ -466,8 +493,11 @@
                 document.getElementById("mdSender").textContent = data.senderName || 'N/A';
                 document.getElementById("mdReceiver").textContent = data.receiverName || 'N/A';
                 document.getElementById("mdProduct").textContent = data.product || 'N/A';
-                document.getElementById("mdDesc").textContent = data.description || 'N/A';
-                document.getElementById("mdComment").textContent = data.comment || 'N/A';
+                document.getElementById("mdQty").textContent = data.quantity || 'N/A';
+                document.getElementById("mdWeight").textContent = data.weight ? data.weight + ' kg' : 'N/A';
+                document.getElementById("mdShipCost").textContent = data.shippingCost || 'N/A';
+                document.getElementById("mdTotalFreight").textContent = data.totalFreight || 'N/A';
+                document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
                 document.getElementById("mdFrom").textContent = data.pickupLoc || 'N/A';
                 document.getElementById("mdTo").textContent = data.destination || 'N/A';
 
@@ -517,14 +547,12 @@
                 let updateData = { productStatus: newStatus };
 
                 if (newStatus === "In Transit") {
-                    // Restart from 0%
                     updateData.elapsedBeforePause = 0;
                     updateData.trackingPaused = false;
                     updateData.startTime = now;
                     updateData.resumeAt = now;
                 } 
                 else if (newStatus === "On Hold") {
-                    // Pause instantly
                     if (!data.trackingPaused) {
                         const resumeAt = data.resumeAt || data.startTime || now;
                         const elapsedBeforePause = (data.elapsedBeforePause || 0) + Math.floor((now - resumeAt) / 1000);
@@ -534,7 +562,6 @@
                     }
                 } 
                 else {
-                    // Any other status (Delivered, Picked Up, Arrived) -> Jump to 100% on map
                     const totalHours = data.totalDurationHours || 72;
                     const totalSeconds = totalHours * 3600;
                     updateData.elapsedBeforePause = totalSeconds;
@@ -691,7 +718,7 @@
         // --- 5. GENERATE TRACKING CODE ---
         window.generateCode = function (event) {
             event.preventDefault();
-            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','productStatus','currency','shippedBy','description','comment','pickupLoc','destination','weight'];
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','productStatus','currency','shippedBy','description','comment','pickupLoc','destination','quantity','weight','shippingCost','totalFreight'];
             let data = {};
             fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
 

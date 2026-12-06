@@ -116,15 +116,17 @@
                         <div class="info-row"><span class="info-label">Product Name:</span> <span class="info-value" id="product" style="color:#4B0082; font-weight:bold;"></span></div>
                         <div class="info-row"><span class="info-label">Product Status:</span> <span class="info-value" id="productStatus"></span></div>
                         <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
-                        <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
                         <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
                         <div class="info-row"><span class="info-label">Comment:</span> <span class="info-value" id="comment"></span></div>
                     </div>
                     <div>
-                        <div class="info-row"><span class="info-label">Sent Time:</span> <span class="info-value" id="sentTime"></span></div>
                         <div class="info-row"><span class="info-label">Pickup Location:</span> <span class="info-value" id="pickupLoc"></span></div>
                         <div class="info-row"><span class="info-label">Destination:</span> <span class="info-value" id="destination"></span></div>
-                        <div class="info-row"><span class="info-label">Condition:</span> <span class="info-value" id="condition"></span></div>
+                        <div class="info-row"><span class="info-label">Quantity:</span> <span class="info-value" id="quantity"></span></div>
+                        <div class="info-row"><span class="info-label">Weight:</span> <span class="info-value" id="weight"></span></div>
+                        <div class="info-row"><span class="info-label">Shipping Cost:</span> <span class="info-value" id="shippingCost"></span></div>
+                        <div class="info-row"><span class="info-label">Total Freight:</span> <span class="info-value" id="totalFreight" style="color:#d9534f; font-weight:bold;"></span></div>
+                        <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
                     </div>
                 </div>
             </div>
@@ -173,18 +175,19 @@
                         setTxt('senderName', data.senderName); setTxt('senderPhone', data.senderPhone); setTxt('senderEmail', data.senderEmail); setTxt('senderLocation', data.senderLocation);
                         setTxt('receiverName', data.receiverName); setTxt('receiverPhone', data.receiverPhone); setTxt('receiverEmail', data.receiverEmail); setTxt('receiverAddress', data.receiverAddress);
                         
-                        // Display new dropdown data
                         setTxt('product', data.product); 
                         setTxt('productStatus', data.productStatus); 
                         setTxt('shippedBy', data.shippedBy); 
-                        setTxt('currency', data.currency); 
                         setTxt('description', data.description); 
                         setTxt('comment', data.comment);
                         
-                        setTxt('sentTime', data.sentTime); 
                         setTxt('pickupLoc', data.pickupLoc); 
                         setTxt('destination', data.destination); 
-                        setTxt('condition', data.condition);
+                        setTxt('quantity', data.quantity); 
+                        setTxt('weight', data.weight ? data.weight + ' kg' : 'N/A'); 
+                        setTxt('shippingCost', data.shippingCost); 
+                        setTxt('totalFreight', data.totalFreight); 
+                        setTxt('currency', data.currency);
                         
                         document.getElementById('loadingSection').classList.add('hidden');
                         document.getElementById('resultSection').classList.remove('hidden');
