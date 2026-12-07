@@ -122,14 +122,13 @@
                         <div class="info-row"><span class="info-label">Shipping Cost:</span> <span class="info-value" id="shippingCost"></span></div>
                         <div class="info-row"><span class="info-label">Total Freight:</span> <span class="info-value" id="totalFreight" style="color:#d9534f; font-weight:bold;"></span></div>
                         <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
-                        <div class="info-row"><span class="info-label">Package Status:</span> <span class="info-value" id="productStatus"></span></div>
                     </div>
 
                     <!-- RIGHT COLUMN (9 items, ending with Comment) -->
                     <div>
+                        <div class="info-row"><span class="info-label">Package Status:</span> <span class="info-value" id="productStatus"></span></div>
                         <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
                         <div class="info-row"><span class="info-label">Pickup Location:</span> <span class="info-value" id="pickupLoc"></span></div>
-                        <div class="info-row"><span class="info-label">Sent Time:</span> <span class="info-value" id="sentTime"></span></div>
                         <div class="info-row"><span class="info-label">Shipping Date & Time:</span> <span class="info-value" id="shippingDate"></span></div>
                         <div class="info-row"><span class="info-label">Arrival Date & Time:</span> <span class="info-value" id="arrivalDate"></span></div>
                         <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
@@ -192,12 +191,11 @@
                         setTxt('shippingCost', data.shippingCost); 
                         setTxt('totalFreight', data.totalFreight); 
                         setTxt('currency', data.currency); 
-                        setTxt('productStatus', data.productStatus); 
 
                         // Right Column
+                        setTxt('productStatus', data.productStatus); 
                         setTxt('shippedBy', data.shippedBy); 
-                        setTxt('pickupLoc', data.pickupLoc); 
-                        setTxt('sentTime', data.sentTime); 
+                        setTxt('pickupLoc', data.pickupLoc);
                         setTxt('shippingDate', data.shippingDate); 
                         setTxt('arrivalDate', data.arrivalDate); 
                         setTxt('comment', data.comment);

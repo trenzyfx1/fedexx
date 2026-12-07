@@ -285,8 +285,6 @@
                                     </td>
                                 </tr>
                                 <tr><td><label>Pickup Location</label><input type="text" id="pickupLoc" required></td></tr>
-                                <!-- UPDATED TO DATETIME-LOCAL -->
-                                <tr><td><label>Sent Time (Date & Time)</label><input type="datetime-local" id="sentTime" required></td></tr>
                                 <tr><td><label>Shipping Date (Date & Time)</label><input type="datetime-local" id="shippingDate" required></td></tr>
                                 <tr><td><label>Arrival Date (Date & Time)</label><input type="datetime-local" id="arrivalDate" required></td></tr>
                             </table>
@@ -718,7 +716,7 @@
         // --- 5. GENERATE TRACKING CODE ---
         window.generateCode = function (event) {
             event.preventDefault();
-            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc','sentTime','shippingDate','arrivalDate'];
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc','shippingDate','arrivalDate'];
             let data = {};
             fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
 
