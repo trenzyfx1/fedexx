@@ -233,7 +233,6 @@
                                 <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
                                 <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
                                 <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
-                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
                                 <tr>
                                     <td><label>Currency</label>
                                         <select id="currency" required>
@@ -331,7 +330,6 @@
                 <p><strong>Weight:</strong> <span id="mdWeight">--</span></p>
                 <p><strong>Destination:</strong> <span id="mdTo">--</span></p>
                 <p><strong>Shipping Cost:</strong> <span id="mdShipCost">--</span></p>
-                <p><strong>Total Freight:</strong> <span id="mdTotalFreight">--</span></p>
                 <p><strong>Currency:</strong> <span id="mdCurrency">--</span></p>
                 <p><strong>Comment:</strong> <span id="mdComment">--</span></p>
             </div>
@@ -495,7 +493,6 @@
                 document.getElementById("mdWeight").textContent = data.weight ? data.weight + ' kg' : 'N/A';
                 document.getElementById("mdTo").textContent = data.destination || 'N/A';
                 document.getElementById("mdShipCost").textContent = data.shippingCost || 'N/A';
-                document.getElementById("mdTotalFreight").textContent = data.totalFreight || 'N/A';
                 document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
                 document.getElementById("mdComment").textContent = data.comment || 'N/A';
 
@@ -716,7 +713,7 @@
         // --- 5. GENERATE TRACKING CODE ---
         window.generateCode = function (event) {
             event.preventDefault();
-            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc','shippingDate','arrivalDate'];
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','currency','comment','productStatus','shippedBy','pickupLoc','shippingDate','arrivalDate'];
             let data = {};
             fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
 

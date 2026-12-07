@@ -1,0 +1,217 @@
+<!-- DEVELOPED AND DESIGNED BY ME : CHRISTIAN TREASURE -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Package | FedEx</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; line-height: 1.6; color: #333; }
+        .header { background: #4d148c; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; } .logo span { color: orange; }
+        .header a { color: white; text-decoration: none; font-weight: bold; font-size: 14px; background: rgba(255,255,255,0.2); padding: 8px 15px; border-radius: 5px; transition: 0.3s; }
+        .header a:hover { background: rgba(255,255,255,0.4); }
+        
+        .loader { border: 6px solid #f3f3f3; border-top: 6px solid #4B0082; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+        
+        #loadingSection { text-align: center; padding: 100px 20px; }
+        
+        .main-container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        
+        .page-title { text-align: center; color: #4B0082; font-size: 2rem; margin-bottom: 30px; }
+        
+        .grid-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .card { background: #fff; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; }
+        .card-header { background: #f8f9fa; padding: 15px 20px; border-bottom: 1px solid #eee; font-size: 1.1rem; font-weight: bold; color: #333; display: flex; align-items: center; gap: 10px; }
+        .card-header i { color: #4B0082; }
+        .card-body { padding: 20px; flex: 1; }
+        
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed #eee; font-size: 14px; gap: 15px; }
+        .info-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .info-label { font-weight: bold; color: #666; white-space: nowrap; }
+        .info-value { text-align: right; color: #222; font-weight: 500; word-break: break-word; }
+        
+        .full-width { grid-column: 1 / -1; }
+        
+        .btn-container { margin-top: 40px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .btn { background-color: #4B0082; color: #fff; padding: 14px 25px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .btn:hover { background-color: #3a006d; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(75,0,130,0.3); }
+        .btn-outline { background: transparent; border: 2px solid #4B0082; color: #4B0082; }
+        .btn-outline:hover { background: #4B0082; color: #fff; }
+        
+        @media (max-width: 768px) {
+            .grid-layout { grid-template-columns: 1fr; }
+            .info-row { flex-direction: column; gap: 4px; }
+            .info-value { text-align: left; }
+        }
+        
+        /* LIVE CHAT CSS */
+        #fs-chat-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 9998; border: 0; border-radius: 999px; background: #1b1712; color: #fff; padding: 14px 18px; box-shadow: 0 8px 28px #0003; display: flex !important; gap: 10px; align-items: center; font: 600 14px Inter, Arial, sans-serif; cursor: pointer; }
+        #fs-chat-launcher .fs-chat-dot { width: 9px; height: 9px; border-radius: 50%; background: #d9ae5f; }
+        #fs-chat-panel { position: fixed; right: 22px; bottom: 82px; width: min(360px, calc(100vw - 28px)); height: min(500px, calc(100vh - 115px)); z-index: 9999; background: #fff; border: 1px solid #e6dcc2; border-radius: 14px; box-shadow: 0 18px 60px #0003; display: none; overflow: hidden; font: 14px Inter, Arial, sans-serif; color: #2b2419; }
+        #fs-chat-panel.fs-open { display: flex; flex-direction: column; }
+        .fs-chat-head { background: #1b1712; color: #fff; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .fs-chat-head strong { display: block; font-size: 14px; }
+        .fs-chat-head small { display: block; color: #d9ae5f; margin-top: 4px; font-size: 11px; }
+        #fs-chat-close { border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; line-height: 1; }
+        #fs-chat-messages { padding: 14px; flex: 1; overflow: auto; background: #fbf7ee; display: flex; flex-direction: column; gap: 9px; }
+        .fs-chat-msg { max-width: 85%; padding: 10px 12px; border-radius: 12px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+        .fs-chat-msg.fs-user { align-self: flex-end; background: #1b1712; color: #fff; border-bottom-right-radius: 3px; }
+        .fs-chat-msg.fs-admin { align-self: flex-start; background: #fff; border: 1px solid #e6dcc2; border-bottom-left-radius: 3px; }
+        .fs-chat-time { display: block; font-size: 10px; opacity: .65; margin-top: 5px; }
+        #fs-chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #eee5d2; background: #fff; }
+        #fs-chat-input { min-width: 0; flex: 1; resize: none; border: 1px solid #ddd2ba; border-radius: 9px; padding: 10px; font: 14px Inter, Arial, sans-serif; max-height: 90px; }
+        #fs-chat-send { border: 0; border-radius: 9px; background: #b8862e; color: #fff; padding: 0 14px; font-weight: 700; cursor: pointer; }
+        #fs-chat-send:disabled { opacity: .55; cursor: wait; }
+        .fs-chat-note { padding: 8px 14px; font-size: 11px; color: #77695a; background: #fff; border-top: 1px solid #f1eadb; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">Fed<span>Ex</span></div>
+        <a href="index.html">Back to Home</a>
+    </header>
+
+    <div id="loadingSection">
+        <h2>Tracking your package...</h2>
+        <div class="loader"></div>
+    </div>
+
+    <div id="resultSection" class="hidden main-container">
+        <h2 class="page-title">📦 Delivery Details</h2>
+        
+        <div class="grid-layout">
+            <!-- SENDER INFO -->
+            <div class="card">
+                <div class="card-header"><i class="fas fa-user"></i> Sender Information</div>
+                <div class="card-body">
+                    <div class="info-row"><span class="info-label">Name:</span> <span class="info-value" id="senderName"></span></div>
+                    <div class="info-row"><span class="info-label">Phone:</span> <span class="info-value" id="senderPhone"></span></div>
+                    <div class="info-row"><span class="info-label">Email:</span> <span class="info-value" id="senderEmail"></span></div>
+                    <div class="info-row"><span class="info-label">Location:</span> <span class="info-value" id="senderLocation"></span></div>
+                </div>
+            </div>
+
+            <!-- RECEIVER INFO -->
+            <div class="card">
+                <div class="card-header"><i class="fas fa-map-marker-alt"></i> Receiver Information</div>
+                <div class="card-body">
+                    <div class="info-row"><span class="info-label">Name:</span> <span class="info-value" id="receiverName"></span></div>
+                    <div class="info-row"><span class="info-label">Phone:</span> <span class="info-value" id="receiverPhone"></span></div>
+                    <div class="info-row"><span class="info-label">Email:</span> <span class="info-value" id="receiverEmail"></span></div>
+                    <div class="info-row"><span class="info-label">Address:</span> <span class="info-value" id="receiverAddress"></span></div>
+                </div>
+            </div>
+
+            <!-- PRODUCT & PACKAGE INFO -->
+            <div class="card full-width">
+                <div class="card-header"><i class="fas fa-box-open"></i> Product & Package Details</div>
+                <div class="card-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                    
+                    <!-- LEFT COLUMN (9 items) -->
+                    <div>
+                        <div class="info-row"><span class="info-label">Product:</span> <span class="info-value" id="product" style="color:#4B0082; font-weight:bold;"></span></div>
+                        <div class="info-row"><span class="info-label">Quantity:</span> <span class="info-value" id="quantity"></span></div>
+                        <div class="info-row"><span class="info-label">Weight:</span> <span class="info-value" id="weight"></span></div>
+                        <div class="info-row"><span class="info-label">Destination:</span> <span class="info-value" id="destination"></span></div>
+                        <div class="info-row"><span class="info-label">Shipping Cost:</span> <span class="info-value" id="shippingCost"></span></div>
+                        <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
+                    </div>
+
+                    <!-- RIGHT COLUMN (9 items, ending with Comment) -->
+                    <div>
+                        <div class="info-row"><span class="info-label">Package Status:</span> <span class="info-value" id="productStatus"></span></div>
+                        <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
+                        <div class="info-row"><span class="info-label">Pickup Location:</span> <span class="info-value" id="pickupLoc"></span></div>
+                        <div class="info-row"><span class="info-label">Shipping Date & Time:</span> <span class="info-value" id="shippingDate"></span></div>
+                        <div class="info-row"><span class="info-label">Arrival Date & Time:</span> <span class="info-value" id="arrivalDate"></span></div>
+                        <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
+                        <div class="info-row"><span class="info-label">Comment:</span> <span class="info-value" id="comment"></span></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn" onclick="goToMap()">📍 Track Package Visually</button>
+            <a href="index.html" class="btn btn-outline">🔙 Back to Home</a>
+        </div>
+    </div>
+
+    <div id="notFound" class="hidden main-container" style="text-align:center; background:#fff; padding:40px; border-radius:10px; box-shadow:0 4px 15px rgba(0,0,0,0.1);">
+        <h2 style="color:#d9534f;">❌ Tracking ID not found!</h2>
+        <p>Please make sure you entered the correct code.</p>
+        <a href="index.html" class="btn" style="margin-top:20px;">🔙 Back to Home</a>
+    </div>
+
+    <script type="module" src="live-chat.js" data-chat-mode="guest"></script>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        window.goToMap = async function() {
+            const code = sessionStorage.getItem("trackingCode");
+            if (!code) return;
+            const snapshot = await get(ref(db, "deliveries/" + code));
+            const data = snapshot.val();
+            if (data && !data.startTime) {
+                await update(ref(db, "deliveries/" + code), { startTime: Date.now() });
+            }
+            window.location.href = `track-visual.html?code=${code}`;
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const code = sessionStorage.getItem("trackingCode");
+            if (!code) { showNotFound(); return; }
+            
+            setTimeout(async () => {
+                try {
+                    const snapshot = await get(ref(db, "deliveries/" + code));
+                    const data = snapshot.val();
+                    if (data) {
+                        const setTxt = (id, val) => document.getElementById(id).textContent = val || "N/A";
+                        
+                        setTxt('senderName', data.senderName); setTxt('senderPhone', data.senderPhone); setTxt('senderEmail', data.senderEmail); setTxt('senderLocation', data.senderLocation);
+                        setTxt('receiverName', data.receiverName); setTxt('receiverPhone', data.receiverPhone); setTxt('receiverEmail', data.receiverEmail); setTxt('receiverAddress', data.receiverAddress);
+                        
+                        // Left Column
+                        setTxt('product', data.product); 
+                        setTxt('description', data.description); 
+                        setTxt('quantity', data.quantity); 
+                        setTxt('weight', data.weight ? data.weight + ' kg' : 'N/A'); 
+                        setTxt('destination', data.destination); 
+                        setTxt('shippingCost', data.shippingCost); 
+                        setTxt('totalFreight', data.totalFreight); 
+                        setTxt('currency', data.currency); 
+
+                        // Right Column
+                        setTxt('productStatus', data.productStatus); 
+                        setTxt('shippedBy', data.shippedBy); 
+                        setTxt('pickupLoc', data.pickupLoc);
+                        setTxt('shippingDate', data.shippingDate); 
+                        setTxt('arrivalDate', data.arrivalDate); 
+                        setTxt('comment', data.comment);
+                        
+                        document.getElementById('loadingSection').classList.add('hidden');
+                        document.getElementById('resultSection').classList.remove('hidden');
+                    } else {
+                        showNotFound();
+                    }
+                } catch (e) { showNotFound(); }
+            }, 1000);
+        });
+
+        function showNotFound() {
+            document.getElementById('loadingSection').classList.add('hidden');
+            document.getElementById('notFound').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
