@@ -12,6 +12,38 @@
         .loader { text-align: center; padding: 20px; font-size: 18px; font-weight: bold; color: #4d148c; }
         .blinking-dot { background-color: red; border-radius: 50%; width: 16px; height: 16px; animation: blink 1s infinite; box-shadow: 0 0 6px red; }
         @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.2; } 100% { opacity: 1; } }
+        
+        /* Styles for the status box */
+        #countdown {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            padding: 15px 25px;
+            background: rgba(75, 0, 130, 0.95);
+            color: #fff;
+            font-weight: bold;
+            border-radius: 8px;
+            z-index: 999;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            min-width: 220px;
+            transition: background 0.3s ease;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #27ae60;
+            width: 0%;
+            transition: width 1s linear;
+        }
     </style>
 </head>
 <body>
@@ -50,6 +82,9 @@
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const loading = document.getElementById('loading');
+
+        // GLOBAL VARIABLE TO HOLD TOTAL TIME
+        let totalSecondsGlobal = 0; 
 
         if (!code) loading.textContent = "No tracking code provided.";
 
@@ -108,12 +143,13 @@
             const blinkingIcon = L.divIcon({ className: "blinking-dot", iconSize: [16, 16], iconAnchor: [8, 8] });
             const pointer = L.marker(pickupCoords, { icon: blinkingIcon }).addTo(map);
             
-            const totalSeconds = durationHours * 3600;
+            // Set the global variable
+            totalSecondsGlobal = durationHours * 3600;
 
             db.ref("deliveries/" + code).once("value").then(snap => {
                 let data = snap.val();
                 let startTime = data.startTime || Date.now();
-                movePointer(startTime, pickupCoords, destCoords, pointer, totalSeconds, data);
+                movePointer(startTime, pickupCoords, destCoords, pointer, totalSecondsGlobal, data);
             });
         }
 
@@ -135,7 +171,7 @@
 
                     if (elapsed >= totalSeconds || isManuallyFinished) {
                         pointer.setLatLng(destCoords);
-                        updateCountdown(0, paused);
+                        updateCountdown(totalSeconds, paused, liveData.productStatus);
                         
                         if (!liveData.emailSent && data.receiverEmail) {
                             sendArrivalEmail(data.receiverEmail, data.receiverName, code, data.product);
@@ -147,37 +183,60 @@
                     const newLat = pickupCoords[0] + latStep * elapsed;
                     const newLng = pickupCoords[1] + lngStep * elapsed;
                     pointer.setLatLng([newLat, newLng]);
-                    updateCountdown(totalSeconds - elapsed, paused, liveData.productStatus);
+                    updateCountdown(elapsed, paused, liveData.productStatus);
                     setTimeout(tick, 1000);
                 });
             }
             tick();
         }
 
-        function updateCountdown(seconds, paused = false, status = "In Transit") {
+        // --- UPDATED TO SHOW PERCENTAGE ---
+        function updateCountdown(elapsedSeconds, paused = false, status = "In Transit") {
             let countdown = document.getElementById("countdown");
             if (!countdown) {
                 countdown = document.createElement("div");
                 countdown.id = "countdown";
-                countdown.style.cssText = "position:absolute;bottom:20px;left:20px;padding:15px 25px;background:rgba(75, 0, 130, 0.9);color:#fff;font-weight:bold;border-radius:8px;z-index:999;font-size:18px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);";
                 document.body.appendChild(countdown);
             }
             
-            // If admin selected a final status, show Delivered
+            // Calculate percentage (0 to 100)
+            let percent = Math.round((elapsedSeconds / totalSecondsGlobal) * 100);
+            if (percent > 100) percent = 100;
+            if (percent < 0) percent = 0;
+
             const isManuallyFinished = status && !["In Transit", "On Hold"].includes(status);
 
-            if (isManuallyFinished || seconds <= 0) {
-                countdown.innerText = "✅ Package Delivered";
-                countdown.style.background = "rgba(39, 174, 96, 0.9)";
+            // If delivered or finished
+            if (isManuallyFinished || elapsedSeconds >= totalSecondsGlobal) {
+                countdown.innerHTML = `
+                    <div>✅ Package Delivered</div>
+                    <div style="font-size: 14px; margin-top: 5px; font-weight: normal;">100% Journey Completed</div>
+                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 100%; background: #fff;"></div></div>
+                `;
+                countdown.style.background = "rgba(39, 174, 96, 0.95)";
             } 
+            // If paused
             else if (paused) {
-                countdown.innerText = "⏸️ Package is On Hold";
-                countdown.style.background = "rgba(243, 156, 18, 0.9)";
+                countdown.innerHTML = `
+                    <div>⏸️ Package is On Hold</div>
+                    <div style="font-size: 14px; margin-top: 5px; font-weight: normal;">Stopped at ${percent}%</div>
+                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${percent}%; background: #f39c12;"></div></div>
+                `;
+                countdown.style.background = "rgba(243, 156, 18, 0.95)";
             } 
+            // If in transit
             else {
-                const hrs = Math.floor(seconds / 3600), mins = Math.floor((seconds % 3600) / 60), secs = seconds % 60;
-                countdown.innerText = `ETA: ${hrs}h ${mins}m ${secs}s`;
-                countdown.style.background = "rgba(75, 0, 130, 0.9)";
+                const remainingSeconds = totalSecondsGlobal - elapsedSeconds;
+                const hrs = Math.floor(remainingSeconds / 3600);
+                const mins = Math.floor((remainingSeconds % 3600) / 60);
+                const secs = remainingSeconds % 60;
+                
+                countdown.innerHTML = `
+                    <div>🚚 In Transit: <strong>${percent}%</strong></div>
+                    <div style="font-size: 13px; margin-top: 5px; font-weight: normal;">ETA: ${hrs}h ${mins}m ${secs}s</div>
+                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${percent}%;"></div></div>
+                `;
+                countdown.style.background = "rgba(75, 0, 130, 0.95)";
             }
         }
 

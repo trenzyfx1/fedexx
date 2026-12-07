@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | FedEx Support</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon">
+    <style>
+        :root { --primary: #4B0082; --bg: #f4f4f9; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; color: #333; }
+        .hidden { display: none !important; }
+
+        /* TOP BAR */
+        .top-bar { background: var(--primary); color: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .top-bar h1 { margin: 0; font-size: 20px; }
+        .nav-links { display: flex; gap: 15px; }
+        .nav-links button { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 16px; cursor: pointer; font-weight: bold; padding: 5px 10px; border-radius: 5px; transition: 0.3s; }
+        .nav-links button:hover, .nav-links button.active { color: #fff; background: rgba(255,255,255,0.2); }
+        .mobile-menu-btn { display: none; font-size: 24px; background: none; border: none; color: #fff; cursor: pointer; }
+
+        /* SECTIONS */
+        .section-panel { display: none; padding: 20px; max-width: 1400px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+        .section-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* LOGIN */
+        #loginSection { max-width: 400px; margin: 100px auto; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; }
+        #loginSection input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { padding: 14px 24px; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; }
+        .btn:hover { background: #3a006d; }
+
+        /* CHAT INBOX */
+        .chat-container { display: flex; gap: 20px; height: calc(100vh - 120px); }
+        .chat-list { flex: 0 0 300px; background: #fff; border-radius: 8px; padding: 15px; overflow-y: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .chat-list h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .chat-item { padding: 12px; border-bottom: 1px solid #eee; cursor: pointer; border-radius: 4px; }
+        .chat-item:hover { background: #f9f9f9; }
+        .chat-item.active { background: #f0e6ff; border-left: 4px solid var(--primary); }
+        .chat-item strong { display: block; color: #333; }
+        .chat-item small { color: #777; font-size: 12px; display: block; margin-top: 4px; }
+        .chat-view { flex: 1; background: #fff; border-radius: 8px; display: flex; flex-direction: column; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .chat-view h3 { padding: 15px; margin: 0; border-bottom: 1px solid #eee; color: var(--primary); }
+        .admin-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #fafafa; }
+        .admin-msg { max-width: 70%; padding: 12px 16px; border-radius: 12px; line-height: 1.4; }
+        .admin-msg.user { align-self: flex-start; background: #e9e9eb; color: #000; border-bottom-left-radius: 2px; }
+        .admin-msg.admin { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 2px; }
+        .admin-reply { display: flex; gap: 10px; padding: 15px; border-top: 1px solid #eee; background: #fff; border-radius: 0 0 8px 8px; }
+        .admin-reply input { flex: 1; margin: 0; border-radius: 20px; padding: 10px 20px; background: #f4f4f4; border: 1px solid #ddd; }
+        .admin-reply button { margin: 0; padding: 10px 25px; border-radius: 20px; width: auto; }
+
+        /* HISTORY */
+        .history-card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow-x: auto; }
+        table.history-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        table.history-table th, table.history-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+        table.history-table th { background: #f8f9fa; color: #555; font-weight: bold; }
+        table.history-table tr:hover { background: #fdfaf6; }
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-delivered { background: #cce5ff; color: #004085; }
+        .status-hold { background: #fff3cd; color: #856404; }
+        
+        /* DELETE BUTTON */
+        .btn-delete { padding: 5px 10px; cursor: pointer; background: #d9534f; color: #fff; border: none; border-radius: 4px; margin-left: 5px; transition: 0.2s; }
+        .btn-delete:hover { background: #c9302c; }
+
+        /* FORMS */
+        .form-container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .admin-table { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; }
+        .form-section { flex: 1; min-width: 300px; }
+        .form-section h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; }
+        .form-section table { width: 100%; border-collapse: collapse; }
+        .form-section td { padding: 8px 0; }
+        .form-section label { font-weight: bold; font-size: 13px; color: #555; display: block; margin-bottom: 4px; }
+        .form-section input, .form-section select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        
+        .control-search { background: #fff; padding: 30px; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; }
+        .control-search input { max-width: 300px; margin: 15px auto; display: block; padding: 12px; font-size: 16px; text-align: center; border: 1px solid #ccc; border-radius: 6px; }
+        
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 10000; padding: 20px; }
+        .modal-content { background: #fff; padding: 30px; border-radius: 12px; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #333; background: none; border: none; transition: 0.2s; }
+        .modal-close:hover { color: red; }
+        .modal-content h3 { color: var(--primary); margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; font-size: 22px; }
+        .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: #f9f9f9; padding: 20px; border-radius: 8px; font-size: 14px; margin-bottom: 25px; border: 1px solid #eee; }
+        .details-grid p { margin: 0; }
+        .details-grid strong { color: var(--primary); }
+        .controls-box { border-top: 1px dashed #ccc; padding-top: 25px; }
+        .control-group { margin-bottom: 20px; text-align: center; }
+        .control-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 8px; color: #333; }
+        .input-row { display: flex; gap: 10px; justify-content: center; align-items: center; }
+        .input-row input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; width: 120px; text-align: center; font-size: 16px; }
+        .input-row select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .btn-apply { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-apply:hover { background: #3a006d; }
+        .ctrl-btns { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        .ctrl-btns button { flex: 1; padding: 12px; border-radius: 6px; border: none; color: #fff; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-pause { background: #f39c12; } .btn-pause:hover { background: #d68910; }
+        .btn-play { background: #27ae60; } .btn-play:hover { background: #219150; }
+        .btn-restart { background: #2980b9; } .btn-restart:hover { background: #216a9a; }
+        .status-box { text-align: center; margin-bottom: 25px; padding: 15px; background: #f0f7ff; border: 1px solid #b6d4fe; border-radius: 8px; color: #084298; font-size: 15px; }
+        #controlMsg { text-align: center; font-weight: bold; margin-top: 15px; font-size: 14px; }
+
+        /* CODE BOX */
+        .code-box { margin-bottom: 20px; padding: 20px; background: #e6f9e6; border: 2px solid #2F7A4A; border-radius: 8px; color: #333; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .code-box p { margin: 0; font-size: 18px; }
+        .code-box button { padding: 8px 15px; cursor: pointer; background: #2F7A4A; color: #fff; border: none; border-radius: 4px; font-weight: bold; font-size: 14px; }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .nav-links { display: none; flex-direction: column; position: absolute; top: 60px; left: 0; width: 100%; background: var(--primary); padding: 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+            .nav-links.show { display: flex; }
+            .mobile-menu-btn { display: block; }
+            .chat-container { flex-direction: column; height: auto; }
+            .chat-list { flex: auto; max-height: 250px; }
+            .chat-view { height: 500px; }
+            .details-grid { grid-template-columns: 1fr; }
+            .input-row { flex-direction: column; }
+            .input-row input, .btn-apply, .input-row select { width: 100%; }
+            .ctrl-btns { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="loginSection">
+        <h2 style="color:var(--primary); margin-bottom: 20px;">🔐 Admin Login</h2>
+        <input type="email" id="adminEmail" placeholder="Admin Email">
+        <input type="password" id="adminPassword" placeholder="Password">
+        <button class="btn" onclick="adminLogin()">Sign In</button>
+        <p id="loginError" style="color: red; margin-top: 15px; font-size: 14px;"></p>
+        <p style="margin-top:20px; font-size: 14px;"><a href="index.html" style="color: var(--primary); text-decoration:none;">← Back to Website</a></p>
+    </div>
+
+    <!-- ADMIN MAIN -->
+    <div id="adminContent" class="hidden">
+        
+        <!-- TOP NAVIGATION -->
+        <div class="top-bar">
+            <h1>FedEx Admin</h1>
+            <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+            <div class="nav-links">
+                <button onclick="switchTab('chatTab', this)" class="active">💬 Live Chats</button>
+                <button onclick="switchTab('controlsTab', this)">🚚 Map Controls</button>
+                <button onclick="switchTab('historyTab', this)">📜 History</button>
+                <button onclick="switchTab('generateTab', this)">➕ New Tracking</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: LIVE CHATS -->
+        <div id="chatTab" class="section-panel active">
+            <div class="chat-container">
+                <div class="chat-list">
+                    <h3>Conversations</h3>
+                    <div id="chatItems"><p style="color:#999;font-size:14px;">No conversations yet.</p></div>
+                </div>
+                <div class="chat-view">
+                    <h3 id="chatTitle">Select a conversation</h3>
+                    <div class="admin-messages" id="adminMessages"></div>
+                    <form class="admin-reply" onsubmit="sendAdminReply(event)">
+                        <input type="text" id="adminReplyInput" placeholder="Type your reply…" disabled>
+                        <button type="submit" id="adminReplyBtn" class="btn" disabled>Send</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MAP CONTROLS -->
+        <div id="controlsTab" class="section-panel">
+            <div class="control-search">
+                <h2 style="color:var(--primary);">Map Controls</h2>
+                <p style="color:#555;">Enter a tracking code to manage that delivery.</p>
+                <input type="text" id="searchTrackingCode" placeholder="e.g. TRK123456789">
+                <button class="btn" onclick="openControlModal()">Load Tracking</button>
+                <p id="searchMsg" style="color: red; font-size: 14px; margin-top: 10px;"></p>
+            </div>
+        </div>
+
+        <!-- TAB 3: HISTORY -->
+        <div id="historyTab" class="section-panel">
+            <h2 style="color:var(--primary); text-align:center;">Tracking History</h2>
+            <div class="history-card">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Product</th>
+                            <th>Sender</th>
+                            <th>Destination</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList">
+                        <tr><td colspan="6" style="text-align:center; color:#999;">Loading history...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: GENERATE CODE -->
+        <div id="generateTab" class="section-panel">
+            <h2 style="color:var(--primary); text-align:center;">Generate New Tracking Code</h2>
+            <div class="form-container">
+                <form id="trackingForm" onsubmit="generateCode(event)">
+                    <div class="admin-table">
+                        <div class="form-section">
+                            <h3>Sender Info</h3>
+                            <table>
+                                <tr><td><label>Sender Name</label><input type="text" id="senderName" required></td></tr>
+                                <tr><td><label>Sender Phone</label><input type="tel" id="senderPhone" required></td></tr>
+                                <tr><td><label>Sender Email</label><input type="email" id="senderEmail" required></td></tr>
+                                <tr><td><label>Sender Location</label><input type="text" id="senderLocation" required></td></tr>
+                            </table>
+                        </div>
+                        <div class="form-section">
+                            <h3>Receiver Info</h3>
+                            <table>
+                                <tr><td><label>Receiver Name</label><input type="text" id="receiverName" required></td></tr>
+                                <tr><td><label>Receiver Phone</label><input type="tel" id="receiverPhone" required></td></tr>
+                                <tr><td><label>Receiver Email</label><input type="email" id="receiverEmail" required></td></tr>
+                                <tr><td><label>Receiver Address</label><input type="text" id="receiverAddress" required></td></tr>
+                            </table>
+                        </div>
+                        <div class="form-section">
+                            <h3>Package & Product Info</h3>
+                            <table>
+                                <!-- REORDERED AS REQUESTED -->
+                                <tr><td><label>Product</label><input type="text" id="product" required placeholder="e.g. Gold Bars"></td></tr>
+                                <tr><td><label>Describe</label><input type="text" id="description" required placeholder="e.g. 5kg Secure Box"></td></tr>
+                                <tr><td><label>Quantity</label><input type="number" id="quantity" required placeholder="e.g. 1"></td></tr>
+                                <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
+                                <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
+                                <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
+                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
+                                <tr>
+                                    <td><label>Currency</label>
+                                        <select id="currency" required>
+                                            <option value="USD $">USD $ (United States)</option>
+                                            <option value="EUR €">EUR € (Europe)</option>
+                                            <option value="GBP £">GBP £ (United Kingdom)</option>
+                                            <option value="CAD $">CAD $ (Canada)</option>
+                                            <option value="AUD $">AUD $ (Australia)</option>
+                                            <option value="NZD $">NZD $ (New Zealand)</option>
+                                            <option value="CHF">CHF (Switzerland)</option>
+                                            <option value="CNY ¥">CNY ¥ (China)</option>
+                                            <option value="TWD $">TWD $ (Taiwan)</option>
+                                            <option value="HKD $">HKD $ (Hong Kong)</option>
+                                            <option value="JPY ¥">JPY ¥ (Japan)</option>
+                                            <option value="KRW ₩">KRW ₩ (South Korea)</option>
+                                            <option value="INR ₹">INR ₹ (India)</option>
+                                            <option value="SGD $">SGD $ (Singapore)</option>
+                                            <option value="MYR RM">MYR RM (Malaysia)</option>
+                                            <option value="THB ฿">THB ฿ (Thailand)</option>
+                                            <option value="NOK kr">NOK kr (Norway)</option>
+                                            <option value="SEK kr">SEK kr (Sweden)</option>
+                                            <option value="DKK kr">DKK kr (Denmark)</option>
+                                            <option value="PLN zł">PLN zł (Poland)</option>
+                                            <option value="RUB ₽">RUB ₽ (Russia)</option>
+                                            <option value="BRL R$">BRL R$ (Brazil)</option>
+                                            <option value="MXN $">MXN $ (Mexico)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr><td><label>Comment</label><input type="text" id="comment" placeholder="Optional notes"></td></tr>
+                                <tr>
+                                    <td><label>Initial Status</label>
+                                        <select id="productStatus" required>
+                                            <option value="In Transit">In Transit</option>
+                                            <option value="On Hold">On Hold</option>
+                                            <option value="Arrived at Destination / Waiting for Pickup">Arrived at Destination / Waiting for Pickup</option>
+                                            <option value="Picked Up">Picked Up</option>
+                                            <option value="Delivered">Delivered</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><label>Shipped By</label>
+                                        <select id="shippedBy" required>
+                                            <option value="Land">Shipped By Land</option>
+                                            <option value="Air">Shipped By Air ✈️</option>
+                                            <option value="Sea">Shipped By Sea 🚢</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr><td><label>Pickup Location</label><input type="text" id="pickupLoc" required></td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div id="codeDisplay"></div>
+                    <button type="submit" class="btn" id="genBtn">Generate Code</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL POPUP FOR CONTROLS -->
+    <div id="controlModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeControlModal()">&times;</button>
+            <h3>Tracking: <span id="modalCodeDisplay" style="color:#333;"></span></h3>
+            
+            <div id="statusBox" class="status-box" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+                <div style="font-size:16px; margin-bottom:5px;">Current Status: <strong id="liveStatus" style="font-size:18px; color:#d9534f;">Unknown</strong></div>
+                <div style="font-size:14px;">Journey Duration: <span id="liveDuration">--</span> hours</div>
+                
+                <div style="margin-top:10px; width:100%; border-top:1px dashed #ccc; padding-top:10px;">
+                    <label style="font-size:12px; color:#666; margin-bottom:5px; display:block;">Manual Status Override</label>
+                    <div class="input-row">
+                        <select id="manualStatus" style="flex:1; max-width:200px;">
+                            <option value="In Transit">In Transit (Restarts Van)</option>
+                            <option value="On Hold">On Hold (Pauses Van)</option>
+                            <option value="Arrived at Destination / Waiting for Pickup">Arrived at Destination</option>
+                            <option value="Picked Up">Picked Up</option>
+                            <option value="Delivered">Delivered (Jumps to 100%)</option>
+                        </select>
+                        <button type="button" class="btn-apply" onclick="applyManualStatus()">Update Status</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REORDERED DETAILS GRID -->
+            <div class="details-grid">
+                <p><strong>Product:</strong> <span id="mdProduct">--</span></p>
+                <p><strong>Describe:</strong> <span id="mdDesc">--</span></p>
+                <p><strong>Quantity:</strong> <span id="mdQty">--</span></p>
+                <p><strong>Weight:</strong> <span id="mdWeight">--</span></p>
+                <p><strong>Destination:</strong> <span id="mdTo">--</span></p>
+                <p><strong>Shipping Cost:</strong> <span id="mdShipCost">--</span></p>
+                <p><strong>Total Freight:</strong> <span id="mdTotalFreight">--</span></p>
+                <p><strong>Currency:</strong> <span id="mdCurrency">--</span></p>
+                <p><strong>Comment:</strong> <span id="mdComment">--</span></p>
+            </div>
+
+            <div class="controls-box">
+                <div class="control-group">
+                    <label>Set Progress (%)</label>
+                    <div class="input-row">
+                        <input type="number" id="setProgress" min="0" max="100" placeholder="0 - 100">
+                        <button type="button" class="btn-apply" onclick="applyProgress()">Apply</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Set Duration (Hours)</label>
+                    <div class="input-row">
+                        <input type="number" id="setDuration" min="1" placeholder="e.g. 72">
+                        <button type="button" class="btn-apply" onclick="applyDuration()">Apply</button>
+                    </div>
+                </div>
+
+                <div class="ctrl-btns">
+                    <button type="button" class="btn-pause" onclick="mapControl('pause')">⏸️ Pause</button>
+                    <button type="button" class="btn-play" onclick="mapControl('play')">▶️ Play</button>
+                    <button type="button" class="btn-restart" onclick="mapControl('restart')">🔄 Restart</button>
+                </div>
+            </div>
+            
+            <p id="controlMsg"></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { ref, set, onValue, push, update, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        // --- 1. LOGIN & TABS ---
+        window.adminLogin = function() {
+            const email = document.getElementById("adminEmail").value.trim();
+            const pass = document.getElementById("adminPassword").value;
+            
+            if (email === "admin@fedex.com" && pass === "FedEx2025!") {
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("adminContent").classList.remove("hidden");
+                initAdminChat();
+                loadHistory();
+            } else {
+                document.getElementById("loginError").textContent = "Invalid email or password.";
+            }
+        };
+
+        window.switchTab = function(tabId, btn) {
+            document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            if (btn) {
+                document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            document.querySelector('.nav-links').classList.remove('show');
+        };
+
+        // --- 2. HISTORY & DELETE LOGIC ---
+        function loadHistory() {
+            const deliveriesRef = ref(db, "deliveries");
+            onValue(deliveriesRef, (snapshot) => {
+                const data = snapshot.val();
+                const listEl = document.getElementById("historyList");
+                if (!data) {
+                    listEl.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#999;">No tracking codes generated yet.</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                Object.keys(data).reverse().forEach(code => {
+                    const d = data[code];
+                    
+                    let displayStatus = d.productStatus || 'In Transit';
+                    const percent = getDeliveryPercent(d);
+                    if (percent >= 100) displayStatus = 'Delivered';
+                    else if (d.trackingPaused && displayStatus === 'In Transit') displayStatus = 'On Hold';
+
+                    let statusClass = "status-active";
+                    if (displayStatus === 'Delivered') statusClass = "status-delivered";
+                    if (displayStatus === 'On Hold') statusClass = "status-hold";
+
+                    html += `<tr>
+                        <td><strong>${code}</strong></td>
+                        <td>${d.product || 'N/A'}</td>
+                        <td>${d.senderName || 'N/A'}</td>
+                        <td>${d.destination || 'N/A'}</td>
+                        <td><span class="status-badge ${statusClass}">${displayStatus}</span></td>
+                        <td>
+                            <button onclick="quickOpenControl('${code}')" style="padding:5px 10px; cursor:pointer; background:var(--primary); color:#fff; border:none; border-radius:4px;">Manage</button>
+                            <button onclick="deleteTrackingCode('${code}')" class="btn-delete">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+                listEl.innerHTML = html;
+            });
+        }
+
+        function getDeliveryPercent(d) {
+            const now = Date.now();
+            const startTime = d.startTime || now;
+            const durationHours = d.totalDurationHours || 72;
+            const totalSeconds = durationHours * 3600;
+            const paused = d.trackingPaused || false;
+            const elapsedBeforePause = d.elapsedBeforePause || 0;
+            const resumeAt = d.resumeAt || startTime;
+            
+            let elapsed = paused ? elapsedBeforePause : elapsedBeforePause + Math.floor((now - resumeAt) / 1000);
+            if (elapsed < 0) elapsed = 0;
+            if (elapsed > totalSeconds) elapsed = totalSeconds;
+            return Math.round((elapsed / totalSeconds) * 100);
+        }
+
+        window.quickOpenControl = function(code) {
+            switchTab('controlsTab', document.querySelectorAll('.nav-links button')[1]);
+            document.getElementById("searchTrackingCode").value = code;
+            openControlModal();
+        };
+
+        window.deleteTrackingCode = async function(code) {
+            const password = prompt("Enter Admin Password to delete this tracking code:");
+            
+            if (password === "FedEx2025!") {
+                if (confirm(`Are you sure you want to permanently delete ${code}? This cannot be undone.`)) {
+                    try {
+                        await remove(ref(db, "deliveries/" + code));
+                        alert(`Tracking code ${code} has been deleted.`);
+                    } catch (err) {
+                        alert("Error deleting code: " + err.message);
+                    }
+                }
+            } else if (password !== null) {
+                alert("Incorrect password! Deletion cancelled.");
+            }
+        };
+
+        // --- 3. MAP CONTROLS MODAL ---
+        let currentControlCode = null;
+
+        window.openControlModal = async function() {
+            const code = document.getElementById("searchTrackingCode").value.trim();
+            const msg = document.getElementById("searchMsg");
+            if (!code) { msg.textContent = "Please enter a tracking code."; return; }
+
+            try {
+                const snapshot = await get(ref(db, "deliveries/" + code));
+                if (!snapshot.exists()) { msg.textContent = "Tracking code not found."; return; }
+                
+                msg.textContent = "";
+                currentControlCode = code;
+                const data = snapshot.val();
+                
+                document.getElementById("modalCodeDisplay").textContent = code;
+                
+                // REORDERED MODAL DETAILS
+                document.getElementById("mdProduct").textContent = data.product || 'N/A';
+                document.getElementById("mdDesc").textContent = data.description || 'N/A';
+                document.getElementById("mdQty").textContent = data.quantity || 'N/A';
+                document.getElementById("mdWeight").textContent = data.weight ? data.weight + ' kg' : 'N/A';
+                document.getElementById("mdTo").textContent = data.destination || 'N/A';
+                document.getElementById("mdShipCost").textContent = data.shippingCost || 'N/A';
+                document.getElementById("mdTotalFreight").textContent = data.totalFreight || 'N/A';
+                document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
+                document.getElementById("mdComment").textContent = data.comment || 'N/A';
+
+                document.getElementById("manualStatus").value = data.productStatus || "In Transit";
+                document.getElementById("controlModal").style.display = "flex";
+                loadTrackingStatus();
+            } catch (err) { msg.textContent = "Error: " + err.message; }
+        };
+
+        window.closeControlModal = function() {
+            document.getElementById("controlModal").style.display = "none";
+            currentControlCode = null;
+            document.getElementById("setProgress").value = "";
+            document.getElementById("setDuration").value = "";
+            document.getElementById("controlMsg").textContent = "";
+            document.getElementById("searchTrackingCode").value = "";
+        };
+
+        async function loadTrackingStatus() {
+            if (!currentControlCode) return;
+            try {
+                const snapshot = await get(ref(db, "deliveries/" + currentControlCode));
+                const data = snapshot.val();
+                
+                const duration = data.totalDurationHours || 72;
+                document.getElementById("liveDuration").textContent = duration;
+                
+                let displayStatus = data.productStatus || 'In Transit';
+                const percent = getDeliveryPercent(data);
+                
+                if (percent >= 100) displayStatus = "Delivered";
+                else if (data.trackingPaused && displayStatus === 'In Transit') displayStatus = "On Hold";
+
+                document.getElementById("liveStatus").textContent = displayStatus;
+            } catch (err) { console.error(err); }
+        }
+
+        window.applyManualStatus = async function() {
+            const msg = document.getElementById("controlMsg");
+            if (!currentControlCode) return;
+            const newStatus = document.getElementById("manualStatus").value;
+            const now = Date.now();
+
+            try {
+                const snapshot = await get(ref(db, "deliveries/" + currentControlCode));
+                const data = snapshot.val();
+                let updateData = { productStatus: newStatus };
+
+                if (newStatus === "In Transit") {
+                    updateData.elapsedBeforePause = 0;
+                    updateData.trackingPaused = false;
+                    updateData.startTime = now;
+                    updateData.resumeAt = now;
+                } 
+                else if (newStatus === "On Hold") {
+                    if (!data.trackingPaused) {
+                        const resumeAt = data.resumeAt || data.startTime || now;
+                        const elapsedBeforePause = (data.elapsedBeforePause || 0) + Math.floor((now - resumeAt) / 1000);
+                        updateData.trackingPaused = true;
+                        updateData.pausedAt = now;
+                        updateData.elapsedBeforePause = elapsedBeforePause;
+                    }
+                } 
+                else {
+                    const totalHours = data.totalDurationHours || 72;
+                    const totalSeconds = totalHours * 3600;
+                    updateData.elapsedBeforePause = totalSeconds;
+                    updateData.trackingPaused = false;
+                    updateData.startTime = now - (totalSeconds * 1000);
+                    updateData.resumeAt = now;
+                }
+
+                await update(ref(db, "deliveries/" + currentControlCode), updateData);
+                msg.style.color = "#27ae60"; msg.textContent = `Status updated to "${newStatus}".`;
+                loadTrackingStatus();
+            } catch (err) {
+                msg.style.color = "red"; msg.textContent = "Error: " + err.message;
+            }
+        };
+
+        window.applyProgress = async function() {
+            const progress = parseFloat(document.getElementById("setProgress").value);
+            const msg = document.getElementById("controlMsg");
+            if (!currentControlCode) return;
+            if (isNaN(progress) || progress < 0 || progress > 100) { msg.style.color = "red"; msg.textContent = "Enter a valid percentage (0-100)."; return; }
+
+            try {
+                const snapshot = await get(ref(db, "deliveries/" + currentControlCode));
+                const data = snapshot.val();
+                const totalHours = data.totalDurationHours || 72;
+                const totalSeconds = totalHours * 3600;
+                
+                const targetElapsed = Math.floor((progress / 100) * totalSeconds);
+                const now = Date.now();
+
+                let updateData = {
+                    elapsedBeforePause: targetElapsed, resumeAt: now, trackingPaused: false, startTime: now - (targetElapsed * 1000) 
+                };
+                
+                if (progress >= 100) updateData.productStatus = "Delivered";
+                else if (data.productStatus === "Delivered") updateData.productStatus = "In Transit";
+
+                await update(ref(db, "deliveries/" + currentControlCode), updateData);
+                
+                msg.style.color = "#4B0082"; msg.textContent = `Progress set to ${progress}%.`;
+                loadTrackingStatus();
+            } catch (err) { msg.style.color = "red"; msg.textContent = "Error: " + err.message; }
+        };
+
+        window.applyDuration = async function() {
+            const hours = parseFloat(document.getElementById("setDuration").value);
+            const msg = document.getElementById("controlMsg");
+            if (!currentControlCode) return;
+            if (isNaN(hours) || hours <= 0) { msg.style.color = "red"; msg.textContent = "Enter a valid number of hours."; return; }
+
+            try {
+                await update(ref(db, "deliveries/" + currentControlCode), { totalDurationHours: hours });
+                msg.style.color = "#4B0082"; msg.textContent = `Total journey time set to ${hours} hours.`;
+                loadTrackingStatus();
+            } catch (err) { msg.style.color = "red"; msg.textContent = "Error: " + err.message; }
+        };
+
+        window.mapControl = async function(action) {
+            const msg = document.getElementById("controlMsg");
+            if (!currentControlCode) return;
+
+            try {
+                const snapshot = await get(ref(db, "deliveries/" + currentControlCode));
+                const data = snapshot.val();
+                
+                if (action === 'pause') {
+                    if (data.trackingPaused) { msg.style.color = "#f39c12"; msg.textContent = "Already paused."; return; }
+                    const now = Date.now();
+                    const resumeAt = data.resumeAt || data.startTime || now;
+                    const elapsedBeforePause = (data.elapsedBeforePause || 0) + Math.floor((now - resumeAt) / 1000);
+                    
+                    await update(ref(db, "deliveries/" + currentControlCode), { trackingPaused: true, pausedAt: now, elapsedBeforePause: elapsedBeforePause, productStatus: "On Hold" });
+                    msg.style.color = "#f39c12"; msg.textContent = "Van Paused. Status changed to On Hold.";
+                } 
+                else if (action === 'play') {
+                    if (!data.trackingPaused) { msg.style.color = "#27ae60"; msg.textContent = "Already playing."; return; }
+                    
+                    await update(ref(db, "deliveries/" + currentControlCode), { trackingPaused: false, resumeAt: Date.now(), productStatus: "In Transit" });
+                    msg.style.color = "#27ae60"; msg.textContent = "Van Resumed. Status changed to In Transit.";
+                }
+                else if (action === 'restart') {
+                    await update(ref(db, "deliveries/" + currentControlCode), { trackingPaused: false, startTime: Date.now(), elapsedBeforePause: 0, resumeAt: Date.now(), productStatus: "In Transit" });
+                    msg.style.color = "#2980b9"; msg.textContent = "Van Restarted from 0%. Status changed to In Transit.";
+                }
+                loadTrackingStatus();
+            } catch (err) { msg.style.color = "red"; msg.textContent = "Error: " + err.message; }
+        };
+
+        // --- 4. LIVE CHAT LOGIC ---
+        let currentChatId = null;
+        let messagesUnsub = null;
+
+        function initAdminChat() {
+            const chatsRef = ref(db, "liveChats");
+            onValue(chatsRef, (snapshot) => {
+                const itemsEl = document.getElementById("chatItems");
+                const chats = snapshot.val();
+                if (!chats) {
+                    itemsEl.innerHTML = '<p style="color:#999;font-size:14px;">No conversations yet.</p>';
+                    return;
+                }
+                itemsEl.innerHTML = "";
+                Object.keys(chats).forEach((chatId) => {
+                    const chat = chats[chatId];
+                    const div = document.createElement("div");
+                    div.className = "chat-item" + (currentChatId === chatId ? " active" : "");
+                    div.innerHTML = `<strong>${chat.ownerName || "Visitor"}</strong>
+                        <small>${chat.lastMessage || "No messages"}</small>`;
+                    div.onclick = () => openAdminChat(chatId, chat.ownerName || "Visitor");
+                    itemsEl.appendChild(div);
+                });
+            });
+        }
+
+        function openAdminChat(chatId, name) {
+            currentChatId = chatId;
+            document.getElementById("chatTitle").textContent = "Chat with " + name;
+            document.getElementById("adminReplyInput").disabled = false;
+            document.getElementById("adminReplyBtn").disabled = false;
+
+            if (messagesUnsub) messagesUnsub();
+            const msgsRef = ref(db, `liveChats/${chatId}/messages`);
+            messagesUnsub = onValue(msgsRef, (snapshot) => {
+                const box = document.getElementById("adminMessages");
+                box.innerHTML = "";
+                const msgs = snapshot.val();
+                if (msgs) {
+                    Object.keys(msgs).forEach((k) => {
+                        const m = msgs[k];
+                        const div = document.createElement("div");
+                        div.className = "admin-msg " + (m.senderRole === "admin" ? "admin" : "user");
+                        div.textContent = m.text;
+                        box.appendChild(div);
+                    });
+                }
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        window.sendAdminReply = async function (e) {
+            e.preventDefault();
+            if (!currentChatId) return;
+            const input = document.getElementById("adminReplyInput");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+            try {
+                await push(ref(db, `liveChats/${currentChatId}/messages`), { text, senderRole: "admin", createdAt: Date.now() });
+                await update(ref(db, `liveChats/${currentChatId}`), { lastMessage: text, updatedAt: Date.now() });
+            } catch (err) { alert("Failed to send: " + err.message); }
+        };
+
+        // --- 5. GENERATE TRACKING CODE ---
+        window.generateCode = function (event) {
+            event.preventDefault();
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc'];
+            let data = {};
+            fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
+
+            if (!data.senderName || !data.receiverName || !data.destination || !data.product) {
+                alert("Please fill in sender, receiver, destination, and product name."); return;
+            }
+
+            document.getElementById("codeDisplay").innerHTML = '';
+            const btn = document.getElementById("genBtn");
+            const originalText = btn.innerText;
+            btn.disabled = true; btn.innerText = "Generating...";
+
+            const code = "TRK" + String(Math.floor(Math.random() * 1_000_000_000)).padStart(9, "0");
+            
+            data.totalDurationHours = 72;
+            data.trackingPaused = (data.productStatus === "On Hold");
+
+            set(ref(db, "deliveries/" + code), data)
+                .then(() => {
+                    document.getElementById("codeDisplay").innerHTML = `
+                        <div class="code-box">
+                            <p><strong>Tracking Code:</strong> <span id="theCode">${code}</span></p>
+                            <button type="button" onclick="copyCode(this, '${code}')">Copy Code</button>
+                        </div>
+                    `;
+                    btn.disabled = false; btn.innerText = originalText;
+                })
+                .catch((err) => { alert("Failed to save: " + err.message); btn.disabled = false; btn.innerText = originalText; });
+        };
+
+        window.copyCode = function(btn, code) {
+            navigator.clipboard.writeText(code).then(() => {
+                btn.innerText = "Copied!";
+                setTimeout(() => btn.innerText = "Copy Code", 2000);
+            }).catch(() => {
+                const textArea = document.createElement("textarea");
+                textArea.value = code;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                btn.innerText = "Copied!";
+                setTimeout(() => btn.innerText = "Copy Code", 2000);
+            });
+        };
+    </script>
+</body>
+</html>

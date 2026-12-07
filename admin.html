@@ -227,18 +227,13 @@
                         <div class="form-section">
                             <h3>Package & Product Info</h3>
                             <table>
-                                <tr><td><label>Product Name</label><input type="text" id="product" required placeholder="e.g. Gold Bars"></td></tr>
-                                <tr>
-                                    <td><label>Initial Status</label>
-                                        <select id="productStatus" required>
-                                            <option value="In Transit">In Transit</option>
-                                            <option value="On Hold">On Hold</option>
-                                            <option value="Arrived at Destination / Waiting for Pickup">Arrived at Destination / Waiting for Pickup</option>
-                                            <option value="Picked Up">Picked Up</option>
-                                            <option value="Delivered">Delivered</option>
-                                        </select>
-                                    </td>
-                                </tr>
+                                <tr><td><label>Product</label><input type="text" id="product" required placeholder="e.g. Gold Bars"></td></tr>
+                                <tr><td><label>Description</label><input type="text" id="description" required placeholder="e.g. 5kg Secure Box"></td></tr>
+                                <tr><td><label>Quantity</label><input type="number" id="quantity" required placeholder="e.g. 1"></td></tr>
+                                <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
+                                <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
+                                <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
+                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
                                 <tr>
                                     <td><label>Currency</label>
                                         <select id="currency" required>
@@ -268,6 +263,18 @@
                                         </select>
                                     </td>
                                 </tr>
+                                <tr><td><label>Comment</label><input type="text" id="comment" placeholder="Optional notes"></td></tr>
+                                <tr>
+                                    <td><label>Package Status</label>
+                                        <select id="productStatus" required>
+                                            <option value="In Transit">In Transit</option>
+                                            <option value="On Hold">On Hold</option>
+                                            <option value="Arrived at Destination / Waiting for Pickup">Arrived at Destination / Waiting for Pickup</option>
+                                            <option value="Picked Up">Picked Up</option>
+                                            <option value="Delivered">Delivered</option>
+                                        </select>
+                                    </td>
+                                </tr>
                                 <tr>
                                     <td><label>Shipped By</label>
                                         <select id="shippedBy" required>
@@ -277,14 +284,11 @@
                                         </select>
                                     </td>
                                 </tr>
-                                <tr><td><label>Description</label><input type="text" id="description" required placeholder="e.g. 5kg Secure Box"></td></tr>
-                                <tr><td><label>Comment</label><input type="text" id="comment" placeholder="Optional notes"></td></tr>
                                 <tr><td><label>Pickup Location</label><input type="text" id="pickupLoc" required></td></tr>
-                                <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
-                                <tr><td><label>Quantity</label><input type="number" id="quantity" required placeholder="e.g. 1"></td></tr>
-                                <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
-                                <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
-                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
+                                <!-- UPDATED TO DATETIME-LOCAL -->
+                                <tr><td><label>Sent Time (Date & Time)</label><input type="datetime-local" id="sentTime" required></td></tr>
+                                <tr><td><label>Shipping Date (Date & Time)</label><input type="datetime-local" id="shippingDate" required></td></tr>
+                                <tr><td><label>Arrival Date (Date & Time)</label><input type="datetime-local" id="arrivalDate" required></td></tr>
                             </table>
                         </div>
                     </div>
@@ -322,18 +326,16 @@
                 </div>
             </div>
 
-            <!-- UPDATED DETAILS GRID -->
             <div class="details-grid">
-                <p><strong>Sender:</strong> <span id="mdSender">--</span></p>
-                <p><strong>Receiver:</strong> <span id="mdReceiver">--</span></p>
                 <p><strong>Product:</strong> <span id="mdProduct">--</span></p>
-                <p><strong>Qty:</strong> <span id="mdQty">--</span></p>
+                <p><strong>Describe:</strong> <span id="mdDesc">--</span></p>
+                <p><strong>Quantity:</strong> <span id="mdQty">--</span></p>
                 <p><strong>Weight:</strong> <span id="mdWeight">--</span></p>
-                <p><strong>Ship Cost:</strong> <span id="mdShipCost">--</span></p>
+                <p><strong>Destination:</strong> <span id="mdTo">--</span></p>
+                <p><strong>Shipping Cost:</strong> <span id="mdShipCost">--</span></p>
                 <p><strong>Total Freight:</strong> <span id="mdTotalFreight">--</span></p>
                 <p><strong>Currency:</strong> <span id="mdCurrency">--</span></p>
-                <p><strong>From:</strong> <span id="mdFrom">--</span></p>
-                <p><strong>To:</strong> <span id="mdTo">--</span></p>
+                <p><strong>Comment:</strong> <span id="mdComment">--</span></p>
             </div>
 
             <div class="controls-box">
@@ -409,7 +411,6 @@
                 Object.keys(data).reverse().forEach(code => {
                     const d = data[code];
                     
-                    // Determine Status
                     let displayStatus = d.productStatus || 'In Transit';
                     const percent = getDeliveryPercent(d);
                     if (percent >= 100) displayStatus = 'Delivered';
@@ -490,16 +491,15 @@
                 const data = snapshot.val();
                 
                 document.getElementById("modalCodeDisplay").textContent = code;
-                document.getElementById("mdSender").textContent = data.senderName || 'N/A';
-                document.getElementById("mdReceiver").textContent = data.receiverName || 'N/A';
                 document.getElementById("mdProduct").textContent = data.product || 'N/A';
+                document.getElementById("mdDesc").textContent = data.description || 'N/A';
                 document.getElementById("mdQty").textContent = data.quantity || 'N/A';
                 document.getElementById("mdWeight").textContent = data.weight ? data.weight + ' kg' : 'N/A';
+                document.getElementById("mdTo").textContent = data.destination || 'N/A';
                 document.getElementById("mdShipCost").textContent = data.shippingCost || 'N/A';
                 document.getElementById("mdTotalFreight").textContent = data.totalFreight || 'N/A';
                 document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
-                document.getElementById("mdFrom").textContent = data.pickupLoc || 'N/A';
-                document.getElementById("mdTo").textContent = data.destination || 'N/A';
+                document.getElementById("mdComment").textContent = data.comment || 'N/A';
 
                 document.getElementById("manualStatus").value = data.productStatus || "In Transit";
                 document.getElementById("controlModal").style.display = "flex";
@@ -718,7 +718,7 @@
         // --- 5. GENERATE TRACKING CODE ---
         window.generateCode = function (event) {
             event.preventDefault();
-            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','productStatus','currency','shippedBy','description','comment','pickupLoc','destination','quantity','weight','shippingCost','totalFreight'];
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc','sentTime','shippingDate','arrivalDate'];
             let data = {};
             fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
 

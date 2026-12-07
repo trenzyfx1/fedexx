@@ -112,22 +112,30 @@
             <div class="card full-width">
                 <div class="card-header"><i class="fas fa-box-open"></i> Product & Package Details</div>
                 <div class="card-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                    
+                    <!-- LEFT COLUMN (9 items) -->
                     <div>
-                        <div class="info-row"><span class="info-label">Product Name:</span> <span class="info-value" id="product" style="color:#4B0082; font-weight:bold;"></span></div>
-                        <div class="info-row"><span class="info-label">Product Status:</span> <span class="info-value" id="productStatus"></span></div>
-                        <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
-                        <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
-                        <div class="info-row"><span class="info-label">Comment:</span> <span class="info-value" id="comment"></span></div>
-                    </div>
-                    <div>
-                        <div class="info-row"><span class="info-label">Pickup Location:</span> <span class="info-value" id="pickupLoc"></span></div>
-                        <div class="info-row"><span class="info-label">Destination:</span> <span class="info-value" id="destination"></span></div>
+                        <div class="info-row"><span class="info-label">Product:</span> <span class="info-value" id="product" style="color:#4B0082; font-weight:bold;"></span></div>
                         <div class="info-row"><span class="info-label">Quantity:</span> <span class="info-value" id="quantity"></span></div>
                         <div class="info-row"><span class="info-label">Weight:</span> <span class="info-value" id="weight"></span></div>
+                        <div class="info-row"><span class="info-label">Destination:</span> <span class="info-value" id="destination"></span></div>
                         <div class="info-row"><span class="info-label">Shipping Cost:</span> <span class="info-value" id="shippingCost"></span></div>
                         <div class="info-row"><span class="info-label">Total Freight:</span> <span class="info-value" id="totalFreight" style="color:#d9534f; font-weight:bold;"></span></div>
                         <div class="info-row"><span class="info-label">Currency:</span> <span class="info-value" id="currency"></span></div>
+                        <div class="info-row"><span class="info-label">Package Status:</span> <span class="info-value" id="productStatus"></span></div>
                     </div>
+
+                    <!-- RIGHT COLUMN (9 items, ending with Comment) -->
+                    <div>
+                        <div class="info-row"><span class="info-label">Shipped By:</span> <span class="info-value" id="shippedBy"></span></div>
+                        <div class="info-row"><span class="info-label">Pickup Location:</span> <span class="info-value" id="pickupLoc"></span></div>
+                        <div class="info-row"><span class="info-label">Sent Time:</span> <span class="info-value" id="sentTime"></span></div>
+                        <div class="info-row"><span class="info-label">Shipping Date & Time:</span> <span class="info-value" id="shippingDate"></span></div>
+                        <div class="info-row"><span class="info-label">Arrival Date & Time:</span> <span class="info-value" id="arrivalDate"></span></div>
+                        <div class="info-row"><span class="info-label">Description:</span> <span class="info-value" id="description"></span></div>
+                        <div class="info-row"><span class="info-label">Comment:</span> <span class="info-value" id="comment"></span></div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -175,19 +183,24 @@
                         setTxt('senderName', data.senderName); setTxt('senderPhone', data.senderPhone); setTxt('senderEmail', data.senderEmail); setTxt('senderLocation', data.senderLocation);
                         setTxt('receiverName', data.receiverName); setTxt('receiverPhone', data.receiverPhone); setTxt('receiverEmail', data.receiverEmail); setTxt('receiverAddress', data.receiverAddress);
                         
+                        // Left Column
                         setTxt('product', data.product); 
-                        setTxt('productStatus', data.productStatus); 
-                        setTxt('shippedBy', data.shippedBy); 
                         setTxt('description', data.description); 
-                        setTxt('comment', data.comment);
-                        
-                        setTxt('pickupLoc', data.pickupLoc); 
-                        setTxt('destination', data.destination); 
                         setTxt('quantity', data.quantity); 
                         setTxt('weight', data.weight ? data.weight + ' kg' : 'N/A'); 
+                        setTxt('destination', data.destination); 
                         setTxt('shippingCost', data.shippingCost); 
                         setTxt('totalFreight', data.totalFreight); 
-                        setTxt('currency', data.currency);
+                        setTxt('currency', data.currency); 
+                        setTxt('productStatus', data.productStatus); 
+
+                        // Right Column
+                        setTxt('shippedBy', data.shippedBy); 
+                        setTxt('pickupLoc', data.pickupLoc); 
+                        setTxt('sentTime', data.sentTime); 
+                        setTxt('shippingDate', data.shippingDate); 
+                        setTxt('arrivalDate', data.arrivalDate); 
+                        setTxt('comment', data.comment);
                         
                         document.getElementById('loadingSection').classList.add('hidden');
                         document.getElementById('resultSection').classList.remove('hidden');
