@@ -228,11 +228,12 @@
                             <h3>Package & Product Info</h3>
                             <table>
                                 <tr><td><label>Product</label><input type="text" id="product" required placeholder="e.g. Gold Bars"></td></tr>
-                                <tr><td><label>Description</label><input type="text" id="description" required placeholder="e.g. 5kg Secure Box"></td></tr>
+                                <tr><td><label>Describe</label><input type="text" id="description" required placeholder="e.g. 5kg Secure Box"></td></tr>
                                 <tr><td><label>Quantity</label><input type="number" id="quantity" required placeholder="e.g. 1"></td></tr>
                                 <tr><td><label>Weight (kg)</label><input type="number" id="weight" required placeholder="e.g. 5"></td></tr>
                                 <tr><td><label>Destination</label><input type="text" id="destination" required></td></tr>
                                 <tr><td><label>Shipping Cost</label><input type="text" id="shippingCost" required placeholder="e.g. 150"></td></tr>
+                                <tr><td><label>Total Freight</label><input type="text" id="totalFreight" required placeholder="e.g. 200"></td></tr>
                                 <tr>
                                     <td><label>Currency</label>
                                         <select id="currency" required>
@@ -284,6 +285,7 @@
                                     </td>
                                 </tr>
                                 <tr><td><label>Pickup Location</label><input type="text" id="pickupLoc" required></td></tr>
+                                <tr><td><label>Sent Time (Date & Time)</label><input type="datetime-local" id="sentTime" required></td></tr>
                                 <tr><td><label>Shipping Date (Date & Time)</label><input type="datetime-local" id="shippingDate" required></td></tr>
                                 <tr><td><label>Arrival Date (Date & Time)</label><input type="datetime-local" id="arrivalDate" required></td></tr>
                             </table>
@@ -328,10 +330,22 @@
                 <p><strong>Describe:</strong> <span id="mdDesc">--</span></p>
                 <p><strong>Quantity:</strong> <span id="mdQty">--</span></p>
                 <p><strong>Weight:</strong> <span id="mdWeight">--</span></p>
-                <p><strong>Destination:</strong> <span id="mdTo">--</span></p>
                 <p><strong>Shipping Cost:</strong> <span id="mdShipCost">--</span></p>
+                <p><strong>Total Freight:</strong> <span id="mdTotalFreight">--</span></p>
                 <p><strong>Currency:</strong> <span id="mdCurrency">--</span></p>
                 <p><strong>Comment:</strong> <span id="mdComment">--</span></p>
+            </div>
+
+            <!-- NEW SECTION: EDIT LOCATIONS -->
+            <div class="control-group" style="margin-bottom: 25px; border-top: 1px dashed #ccc; padding-top: 20px;">
+                <label style="color: var(--primary); font-size: 16px;">Edit Locations</label>
+                <div class="input-row" style="margin-bottom: 10px;">
+                    <input type="text" id="editPickupLoc" placeholder="Pickup Location" style="width: 100%; max-width: 250px; text-align: left;">
+                </div>
+                <div class="input-row" style="margin-bottom: 10px;">
+                    <input type="text" id="editDestLoc" placeholder="Destination" style="width: 100%; max-width: 250px; text-align: left;">
+                </div>
+                <button type="button" class="btn-apply" onclick="applyLocationChanges()" style="width: 100%; max-width: 250px;">Update Locations</button>
             </div>
 
             <div class="controls-box">
@@ -491,10 +505,14 @@
                 document.getElementById("mdDesc").textContent = data.description || 'N/A';
                 document.getElementById("mdQty").textContent = data.quantity || 'N/A';
                 document.getElementById("mdWeight").textContent = data.weight ? data.weight + ' kg' : 'N/A';
-                document.getElementById("mdTo").textContent = data.destination || 'N/A';
                 document.getElementById("mdShipCost").textContent = data.shippingCost || 'N/A';
+                document.getElementById("mdTotalFreight").textContent = data.totalFreight || 'N/A';
                 document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
                 document.getElementById("mdComment").textContent = data.comment || 'N/A';
+
+                // Populate the location inputs
+                document.getElementById("editPickupLoc").value = data.pickupLoc || '';
+                document.getElementById("editDestLoc").value = data.destination || '';
 
                 document.getElementById("manualStatus").value = data.productStatus || "In Transit";
                 document.getElementById("controlModal").style.display = "flex";
@@ -529,6 +547,33 @@
                 document.getElementById("liveStatus").textContent = displayStatus;
             } catch (err) { console.error(err); }
         }
+
+        // --- NEW FUNCTION TO UPDATE LOCATIONS ---
+        window.applyLocationChanges = async function() {
+            const msg = document.getElementById("controlMsg");
+            if (!currentControlCode) return;
+            
+            const newPickup = document.getElementById("editPickupLoc").value.trim();
+            const newDest = document.getElementById("editDestLoc").value.trim();
+
+            if (!newPickup || !newDest) {
+                msg.style.color = "red"; 
+                msg.textContent = "Both locations are required."; 
+                return;
+            }
+
+            try {
+                await update(ref(db, "deliveries/" + currentControlCode), { 
+                    pickupLoc: newPickup, 
+                    destination: newDest 
+                });
+                msg.style.color = "#27ae60"; 
+                msg.textContent = "Locations updated successfully. Refresh customer map to see changes.";
+            } catch (err) {
+                msg.style.color = "red"; 
+                msg.textContent = "Error: " + err.message;
+            }
+        };
 
         window.applyManualStatus = async function() {
             const msg = document.getElementById("controlMsg");
@@ -713,7 +758,7 @@
         // --- 5. GENERATE TRACKING CODE ---
         window.generateCode = function (event) {
             event.preventDefault();
-            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','currency','comment','productStatus','shippedBy','pickupLoc','shippingDate','arrivalDate'];
+            const fields = ['senderName','senderPhone','senderEmail','senderLocation','receiverName','receiverPhone','receiverEmail','receiverAddress','product','description','quantity','weight','destination','shippingCost','totalFreight','currency','comment','productStatus','shippedBy','pickupLoc','sentTime','shippingDate','arrivalDate'];
             let data = {};
             fields.forEach(id => data[id] = document.getElementById(id) ? document.getElementById(id).value.trim() : "");
 
