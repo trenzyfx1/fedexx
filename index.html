@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>fedEx | Express Delivery And Tracking services</title>
+    <title>FedExx | Express Delivery And Tracking services</title>
     <link rel="stylesheet" href="./CSS/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="icon" href="/images/logo.png" type="image/x-icon">
@@ -12,6 +12,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html, body { width: 100%; margin: 0; padding: 0; overflow-x: hidden; color: #333; font-family: sans-serif; scroll-behavior: smooth; }
         
+        /* HEADER FIXED AT TOP */
         .header { background: #4d148c; color: #fff; display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; width: 100%; position: fixed; top: 0; left: 0; z-index: 1000; }
         .logo { font-size: 1.5rem; font-weight: bold; }
         .logo span { color: orange; }
@@ -21,7 +22,6 @@
         
         .hero { background-color: #f9f9f9; padding-top: 70px; }
         
-        /* THE IMAGE IS NOW 100% CLEAR */
         .banner { 
             display: flex; 
             justify-content: center; 
@@ -33,7 +33,6 @@
             height: 50vh; 
         }
         
-        /* TRACKING BOX */
         .tracking-section { max-width: 800px; margin: -50px auto 30px; background-color: #e7e6e6; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); padding: 20px; position: relative; z-index: 10; }
         .quick-links { display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
         .quick-links a { text-decoration: none; color: #333; text-align: center; font-size: 14px; flex: 1; min-width: 120px; padding: 10px 5px; border-radius: 4px; transition: all 0.3s ease; }
@@ -44,17 +43,11 @@
         .tracking-input button { background-color: rgb(252, 98, 27); color: white; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 0 4px 4px 0; cursor: pointer; min-width: 100px; }
         .tracking-input button:hover { background-color: rgb(231, 81, 11); }
 
-        /* MOVED DOWN SECTION (Text right after track button) */
-        .text-content-down { 
-            text-align: center; 
-            padding: 30px 20px 50px; 
-            background-color: #f9f9f9; 
-        }
+        .text-content-down { text-align: center; padding: 30px 20px 50px; background-color: #f9f9f9; }
         .text-content-down h1 { font-size: 2.5rem; color: #222; font-weight: lighter; margin-bottom: 1rem; }
         .text-content-down p { font-size: 1.1rem; color: #555; margin-bottom: 1.5rem; }
         .cta { text-decoration: none; color: #0075c9; font-weight: bold; font-size: 1.1rem; }
         
-        /* PURPLE INTRO SECTION (No dashes) */
         .intro-section { background: #4d148c; text-align: center; padding: 50px 20px; color: #fff; }
         .intro-section h2 { font-size: 2rem; margin-bottom: 15px; font-weight: bold; }
         .intro-section p { font-size: 1.1rem; max-width: 800px; margin: 0 auto; line-height: 1.6; }
@@ -130,6 +123,10 @@
         .footer-links a:hover { text-decoration: underline; }
         .footer-col ul li a i { margin-right: 8px; color: #4B0082; }
         @media (max-width: 768px) { .footer-top { flex-direction: column; gap: 30px; } .footer-bottom { flex-direction: column; align-items: flex-start; } .footer-links { flex-direction: column; align-items: flex-start; } }
+
+        /* NEW DEMO BANNER AT BOTTOM */
+        .demo-banner { background-color: #fff; color: #000; text-align: center; padding: 15px; font-weight: bold; font-size: 14px; border-top: 2px solid #000; }
+        .demo-banner span { display: block; font-size: 12px; font-weight: normal; color: #333; margin-top: 4px; }
         
         @media (max-width: 768px) {
             .navbar { position: absolute; top: 60px; right: 0; background: #4d148c; width: 100%; display: none; flex-direction: column; padding: 1rem; }
@@ -166,7 +163,7 @@
 </head>
 <body>
     <header class="header">
-        <div class="logo">Fed<span>Ex</span></div>
+        <div class="logo">Fed<span>Exx</span></div>
         <nav class="navbar" id="navbar">
             <ul>
                 <li><a href="#">Shipping</a></li>
@@ -180,15 +177,13 @@
     </header>
 
     <section class="hero">
-        <!-- CLEAR IMAGE -->
         <section class="banner"></section>
 
-        <!-- TRACKING BOX -->
         <div class="tracking-section">
             <div class="quick-links">
                 <a href="#"><i class="fa-solid fa-calculator"></i> Get a Quote</a>
                 <a href="#"><i class="fa-solid fa-box"></i> Ship now</a>
-                <a href="#"><i class="fa-solid fa-store"></i> Find FedEx Locations</a>
+                <a href="#"><i class="fa-solid fa-store"></i> Find FedExx Locations</a>
                 <a href="contact.html"><i class="fa-solid fa-headset"></i> Contact Support</a>
             </div>
             <div class="tracking-input">
@@ -197,18 +192,16 @@
             </div>
         </div>
 
-        <!-- MOVED DOWN TEXT -->
         <div class="text-content-down">
-            <h1>FedEx can ship for less<br> than the Post Office.</h1>
-            <p>Two-day retail shipping, one flat rate. FedEx One Rate<sup>®</sup>.</p>
+            <h1>FedExx can ship for less<br> than the Post Office.</h1>
+            <p>Two-day retail shipping, one flat rate. FedExx One Rate<sup>®</sup>.</p>
             <a href="#" class="cta">SHIP WITH LOWER RATES</a>
         </div>
     </section>
 
-    <!-- NEW PURPLE INTRO SECTION (No Dashes) -->
     <section class="intro-section">
         <h2>Your Trusted Global Shipping Partner 🌍✈️🚢</h2>
-        <p>At FedEx, we make shipping simple, safe, and reliable. We specialize in international and domestic logistics, offering comprehensive Air Freight, Sea Freight, and Land Transportation services.</p>
+        <p>At FedExx, we make shipping simple, safe, and reliable. We specialize in international and domestic logistics, offering comprehensive Air Freight, Sea Freight, and Land Transportation services.</p>
     </section>
 
     <section class="packages">
@@ -235,18 +228,18 @@
     <section class="fedex-section">
         <div class="fedex-container">
             <div class="fedex-text">
-                <h2>Why ship with FedEx?</h2>
+                <h2>Why ship with FedExx?</h2>
                 <div class="fedex-columns">
                     <div class="fedex-column"><h3>Innovative solutions for reliability & speed</h3><p>Whether it's across states or worldwide, we prioritize the secure and swift arrival of your shipments.</p></div>
-                    <div class="fedex-column"><h3>Premium shipping at professional rates</h3><p>When you need reliable delivery and careful handling, trust FedEx to get your items where they need to go on time.</p></div>
+                    <div class="fedex-column"><h3>Premium shipping at professional rates</h3><p>When you need reliable delivery and careful handling, trust FedExx to get your items where they need to go on time.</p></div>
                     <div class="fedex-column"><h3>We ship everywhere</h3><p>From major cities to remote locations, your goods can reach worldwide.</p></div>
-                    <div class="fedex-column"><h3>FedEx can ship for less than the Post Office</h3><p>Two-day retail shipping, one flat rate. FedEx One Rate<sup>®</sup></p></div>
+                    <div class="fedex-column"><h3>FedExx can ship for less than the Post Office</h3><p>Two-day retail shipping, one flat rate. FedExx One Rate<sup>®</sup></p></div>
                 </div>
-                <p class="fedex-note">FedEx doesn't ship anywhere sanctioned by the U.S.<br>Exclusions apply. Visit the <a href="#">One Rate</a> page to learn more.</p>
+                <p class="fedex-note">FedExx doesn't ship anywhere sanctioned by the U.S.<br>Exclusions apply. Visit the <a href="#">One Rate</a> page to learn more.</p>
                 <a href="#" class="fedex-btn">START SHIPPING NOW</a>
             </div>
             <div class="fedex-image">
-                <img src="./images/delivery-man.jpg" alt="FedEx delivery man">
+                <img src="./images/delivery-man.jpg" alt="FedExx delivery man">
             </div>
         </div>
     </section>
@@ -257,31 +250,31 @@
             <div class="shipping-card">
                 <img src="./images/May_POD_Dropoff_727x463.jpg" alt="Drop off package">
                 <h3>Drop off a package while you shop</h3>
-                <p>Turn two errands into one. FedEx has thousands of convenient drop off locations, including FedEx Office, Walgreens, and select grocery stores. Some are open 24 hours.</p>
+                <p>Turn two errands into one. FedExx has thousands of convenient drop off locations, including FedExx Office, Walgreens, and select grocery stores. Some are open 24 hours.</p>
                 <a href="#">FIND NEARBY LOCATIONS</a>
             </div>
             <div class="shipping-card">
                 <img src="./images/May_POD_ProtectPackage_727x463.jpg" alt="Shield deliveries">
                 <h3>Shield deliveries from hot weather</h3>
-                <p>Don’t let perishables sit on the porch. <a href="#">Require a signature</a> to make sure someone is there to receive a delivery. Or request to hold a package at a FedEx location for pickup.</p>
+                <p>Don’t let perishables sit on the porch. <a href="#">Require a signature</a> to make sure someone is there to receive a delivery. Or request to hold a package at a FedExx location for pickup.</p>
                 <a href="#">PROTECT YOUR PACKAGE</a>
             </div>
             <div class="shipping-card">
                 <img src="./images/May_POD_MobileApp_727x463.jpg" alt="Expect delivery">
                 <h3>Know when to expect your delivery</h3>
-                <p>Wondering if you have time to meet a friend before your delivery arrives? Enable push notifications in the FedEx® Mobile app. You’ll get delivery updates sent to your phone.</p>
+                <p>Wondering if you have time to meet a friend before your delivery arrives? Enable push notifications in the FedExx® Mobile app. You’ll get delivery updates sent to your phone.</p>
                 <a href="#">DOWNLOAD THE APP</a>
             </div>
         </div>
     </section>
 
     <section class="business-section">
-        <h2 class="business-title">Get more for your business with FedEx</h2>
+        <h2 class="business-title">Get more for your business with FedExx</h2>
         <div class="business-card">
-            <img src="./images/POD_RegulatoryNews_727x463.jpg" alt="FedEx plane">
+            <img src="./images/POD_RegulatoryNews_727x463.jpg" alt="FedExx plane">
             <div class="card-content">
                 <h3>Clear customs. And a path forward.</h3>
-                <p>The latest U.S. tariffs and international shipping requirements are new. But changes in global trade aren’t. FedEx has been helping customers navigate global regulations for 50+ years.</p>
+                <p>The latest U.S. tariffs and international shipping requirements are new. But changes in global trade aren’t. FedExx has been helping customers navigate global regulations for 50+ years.</p>
                 <a href="#">UNDERSTAND TARIFFS</a>
             </div>
         </div>
@@ -289,15 +282,15 @@
             <img src="./images/May_POD_Rewards_727x463.jpg" alt="Woman with packages">
             <div class="card-content">
                 <h3>Turn your shipments into rewards</h3>
-                <p>Join FedEx Rewards to earn gift cards from name-brand retailers. You’ll get regular offers to activate—plus a $10 gift card once you complete your first shipment.</p>
-                <a href="#">JOIN FEDEX REWARDS</a>
+                <p>Join FedExx Rewards to earn gift cards from name-brand retailers. You’ll get regular offers to activate—plus a $10 gift card once you complete your first shipment.</p>
+                <a href="#">JOIN FEDEXX REWARDS</a>
             </div>
         </div>
         <div class="business-card">
             <img src="./images/May_POD_Perishables_727x463.jpg" alt="Pie on a table">
             <div class="card-content">
                 <h3>Protect perishables that can’t take the heat</h3>
-                <p>Want complimentary package testing <em>before</em> you ship? Experts at the <a href="#">FedEx Packaging Lab</a> can help you reduce damage—and claims. So can using our packing tips and temperature-controlled services.</p>
+                <p>Want complimentary package testing <em>before</em> you ship? Experts at the <a href="#">FedExx Packaging Lab</a> can help you reduce damage—and claims. So can using our packing tips and temperature-controlled services.</p>
                 <a href="#">SEE THE PERISHABLE SHIPPING GUIDE</a>
             </div>
         </div>
@@ -308,16 +301,16 @@
             <div class="footer-col">
                 <h4>Our Company</h4>
                 <ul>
-                    <li><a href="#">About FedEx</a></li>
+                    <li><a href="#">About FedExx</a></li>
                     <li><a href="#">Our Portfolio</a></li>
                     <li><a href="#">Investor Relations</a></li>
                     <li><a href="#">Careers</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>More from FedEx</h4>
+                <h4>More from FedExx</h4>
                 <ul>
-                    <li><a href="#">FedEx Blog</a></li>
+                    <li><a href="#">FedExx Blog</a></li>
                     <li><a href="#">Corporate Responsibility</a></li>
                     <li><a href="#">Newsroom</a></li>
                     <li><a href="contact.html">Contact Us</a></li>
@@ -335,14 +328,19 @@
         <hr>
         <div class="footer-bottom">
             <div class="footer-links">
-                <p>©2026 fedex. All Right's Reserve</p>
+                <p>©2026 FedExx. All Right's Reserve</p>
                 <a href="#">Site Map</a>
                 <a href="#">Terms of Use</a>
                 <a href="#">Privacy & Security</a>
-                <p style="display: none;">this is just a demo student project, not affiliated with FedEx and would never ask for your sensitive information like your password or credit card details.</p>
             </div>
         </div>
     </footer>
+
+    <!-- NEW DEMO BANNER AT BOTTOM -->
+    <div class="demo-banner">
+        DEMO PROJECT ONLY
+        <span>This is a portfolio for academic purposes. No real shipping data or personal information is collected.</span>
+    </div>
 
     <script type="module" src="live-chat.js" data-chat-mode="guest"></script>
 

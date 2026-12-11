@@ -77,6 +77,11 @@
         .control-search { background: #fff; padding: 30px; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: center; }
         .control-search input { max-width: 300px; margin: 15px auto; display: block; padding: 12px; font-size: 16px; text-align: center; border: 1px solid #ccc; border-radius: 6px; }
         
+        /* NOTICE TAB */
+        .notice-card { background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 800px; margin: 0 auto; text-align: center; border-top: 5px solid #ffeb3b; }
+        .notice-card h2 { color: #d32f2f; margin-bottom: 20px; }
+        .notice-card p { font-size: 16px; line-height: 1.8; color: #444; margin-bottom: 15px; }
+
         /* MODAL */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; z-index: 10000; padding: 20px; }
         .modal-content { background: #fff; padding: 30px; border-radius: 12px; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
@@ -146,6 +151,7 @@
                 <button onclick="switchTab('controlsTab', this)">🚚 Map Controls</button>
                 <button onclick="switchTab('historyTab', this)">📜 History</button>
                 <button onclick="switchTab('generateTab', this)">➕ New Tracking</button>
+                <button onclick="switchTab('noticeTab', this)">⚠️ Notice</button> <!-- ONLY ADDED THIS BUTTON -->
             </div>
         </div>
 
@@ -200,7 +206,7 @@
             </div>
         </div>
 
-        <!-- TAB 4: GENERATE CODE -->
+        <!-- TAB 4: GENERATE CODE (Exact copy of your original code) -->
         <div id="generateTab" class="section-panel">
             <h2 style="color:var(--primary); text-align:center;">Generate New Tracking Code</h2>
             <div class="form-container">
@@ -294,6 +300,17 @@
                     <div id="codeDisplay"></div>
                     <button type="submit" class="btn" id="genBtn">Generate Code</button>
                 </form>
+            </div>
+        </div>
+
+        <!-- TAB 5: NOTICE (NEW) -->
+        <div id="noticeTab" class="section-panel">
+            <div class="notice-card">
+                <h2>⚠️ Demo Platform Notice</h2>
+                <p>This FedEx Admin Dashboard is a <strong>portfolio demonstration</strong>.</p>
+                <p>All data generated, tracked, or entered here is <strong>practice demo data</strong>. It is not connected to real FedEx systems, and it does not ship real packages.</p>
+                <p style="font-weight: bold; color: #d32f2f;">We will NEVER ask for your PIN, credit card details, or real sensitive financial information.</p>
+                <p>If you are looking for real shipping services, please visit the official FedEx website.</p>
             </div>
         </div>
 
@@ -509,7 +526,6 @@
                 document.getElementById("mdCurrency").textContent = data.currency || 'N/A';
                 document.getElementById("mdComment").textContent = data.comment || 'N/A';
 
-                // Populate the location inputs
                 document.getElementById("editPickupLoc").value = data.pickupLoc || '';
                 document.getElementById("editDestLoc").value = data.destination || '';
 
@@ -547,7 +563,6 @@
             } catch (err) { console.error(err); }
         }
 
-        // --- NEW FUNCTION TO UPDATE LOCATIONS ---
         window.applyLocationChanges = async function() {
             const msg = document.getElementById("controlMsg");
             if (!currentControlCode) return;
@@ -562,12 +577,30 @@
             }
 
             try {
-                await update(ref(db, "deliveries/" + currentControlCode), { 
+                // 1. Fetch current data to save the OLD locations before we overwrite them
+                const snapshot = await get(ref(db, "deliveries/" + currentControlCode));
+                const data = snapshot.val();
+                
+                let updateData = { 
                     pickupLoc: newPickup, 
                     destination: newDest 
-                });
+                };
+
+                // 2. If the pickup location changed, save the old one
+                if (data.pickupLoc && data.pickupLoc !== newPickup) {
+                    updateData.oldPickupLoc = data.pickupLoc;
+                }
+
+                // 3. If the destination changed, save the old one
+                if (data.destination && data.destination !== newDest) {
+                    updateData.oldDestination = data.destination;
+                }
+
+                // 4. Push the updates to Firebase
+                await update(ref(db, "deliveries/" + currentControlCode), updateData);
+                
                 msg.style.color = "#27ae60"; 
-                msg.textContent = "Locations updated successfully. Refresh customer map to see changes.";
+                msg.textContent = "Locations updated successfully. Old locations saved to map.";
             } catch (err) {
                 msg.style.color = "red"; 
                 msg.textContent = "Error: " + err.message;
